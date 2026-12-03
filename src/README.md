@@ -12,6 +12,7 @@
 - `transreid.py` — TransReID 推理与归档（B）
 - `logparse.py` — 上游日志解析（B）
 - `summary.py` — 统一评测汇总与报告表格（D）
+- `suite.py` — suite 配置解析与命令编排（D）
 
 接口、数据结构、命令行参数与实现均由对应负责人设计；跨成员使用时由双方协商
 并同步。

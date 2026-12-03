@@ -18,6 +18,9 @@
   `outputs/*/evaluation/<protocol>/<distance>/metrics.json`，只接收
   `status=success` 且 `evaluation_source=reid_unified` 的结果，生成
   `reports/tables/summary.{csv,md}`；生成文件禁止手改。
+- `run_suite.py` — D 的统一实验入口：读取 `configs/suites/*.yml`，依次运行模型、
+  统一评测并生成表格；`--dry-run` 只打印命令。suite 中的 `run_id` 决定
+  `outputs/<run_id>/`，已有目录会被各 runner 拒绝覆盖。
 统一实验入口由 D 接入。Move 标准表可登记，正式相机过滤协议待课程确认。
 
 在 `ReID/` 执行，路径参数均相对当前调用目录：
