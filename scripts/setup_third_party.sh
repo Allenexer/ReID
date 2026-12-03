@@ -54,4 +54,6 @@ clone_at "https://github.com/Syliz517/CLIP-ReID.git" \
 apply_patch "$TP/TransReID" "$ROOT/patches/transreid-py312.patch"
 apply_patch "$TP/TransReID" "$ROOT/patches/transreid-timm.patch"
 
+apply_patch "$TP/CLIP-ReID" "$ROOT/patches/clipreid-vreid-test.patch"
+
 echo "third_party ready."

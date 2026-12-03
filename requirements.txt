@@ -4,3 +4,4 @@ numpy>=1.26
 pytest>=8.0
 ruff>=0.6
 PyYAML>=6.0
+scipy>=1.11  # VReID MATLAB split files

@@ -143,8 +143,16 @@ def validate_sample(row: Sample, dataset: str, location: str) -> None:
         raise ValueError("{}：camid 须为非负整数".format(location))
     if dataset == "market1501" and (row.pid > 1501 or row.camid > 5):
         raise ValueError("{}：Market1501 标签越界".format(location))
-    if dataset != "ccvid":
+    if dataset not in {"ccvid", "vreid"}:
         return
+    if dataset == "ccvid":
+        _validate_ccvid_sequence(row, location)
+    elif not row.sequence or not re.fullmatch(r"[1-9][0-9]*", row.sequence):
+        raise ValueError("{}：VReID sequence 须为 1 起始轨迹行号".format(location))
+    _validate_sampled_frames(row, dataset, location)
+
+
+def _validate_ccvid_sequence(row: Sample, location: str) -> None:
     if not row.sequence or not row.clothes_label or not row.clothes_label.strip():
         raise ValueError("{}：缺少 sequence/clothes_label".format(location))
     relative_path(row.sequence, location)
@@ -154,6 +162,9 @@ def validate_sample(row: Sample, dataset: str, location: str) -> None:
     expected_camid = int(match[3]) + (12 if match[1] == "session3" else 0)
     if row.camid != expected_camid:
         raise ValueError("{}：序列与 camid 不一致".format(location))
+
+
+def _validate_sampled_frames(row: Sample, dataset: str, location: str) -> None:
     if (
         type(row.num_frames) is not int
         or type(row.sampled_frames) is not int
@@ -161,12 +172,16 @@ def validate_sample(row: Sample, dataset: str, location: str) -> None:
         or len(row.frame_paths) != row.sampled_frames
         or len(set(row.frame_paths)) != row.sampled_frames
         or row.path != row.frame_paths[0]
-        or list(row.frame_paths) != sorted(row.frame_paths)
+        or (dataset == "ccvid" and list(row.frame_paths) != sorted(row.frame_paths))
     ):
         raise ValueError("{}：序列帧数或实际采样不一致".format(location))
     for frame in row.frame_paths:
         relative_path(frame, location)
-        if PurePosixPath(frame).parent.as_posix() != row.sequence:
+        if dataset == "vreid":
+            match = re.fullmatch(r"bbox_test/([0-9]+)/\1C([0-9]+)T[0-9]+F[0-9]+\.jpg", frame)
+            if match is None or (int(match[1]), int(match[2])) != (row.pid, row.camid):
+                raise ValueError("{}：VReID 帧路径与身份/相机不一致".format(location))
+        elif PurePosixPath(frame).parent.as_posix() != row.sequence:
             raise ValueError("{}：采样帧越过序列边界 {}".format(location, frame))
 
 
@@ -248,7 +263,12 @@ def validate_manifest(manifest: Manifest, verify_images: bool = False) -> Valida
 
 def read_samples(path: Path, dataset: str) -> List[Sample]:
     """严格读取生产者 CSV，不排序、不重编号、不按 basename 匹配。"""
-    fields = BASE_FIELDS + (CCVID_FIELDS if dataset == "ccvid" else ())
+    video = dataset in {"ccvid", "vreid"}
+    fields = BASE_FIELDS
+    if video:
+        fields += CCVID_FIELDS if dataset == "ccvid" else (
+            "sequence", "num_frames", "sampled_frames", "frame_paths"
+        )
     rows = []
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -259,7 +279,7 @@ def read_samples(path: Path, dataset: str) -> List[Sample]:
             try:
                 if None in values or any(value is None for value in values.values()):
                     raise ValueError("CSV 列数不一致")
-                frames = json.loads(values["frame_paths"]) if dataset == "ccvid" else []
+                frames = json.loads(values["frame_paths"]) if video else []
                 if not isinstance(frames, list) or any(not isinstance(p, str) for p in frames):
                     raise ValueError("frame_paths 须为 JSON 字符串列表")
                 row = Sample(
@@ -268,10 +288,10 @@ def read_samples(path: Path, dataset: str) -> List[Sample]:
                     pid=int(values["pid"]),
                     camid=int(values["camid"]) if values["camid"] else None,
                     viewid=int(values["viewid"]),
-                    sequence=values["sequence"] if dataset == "ccvid" else None,
+                    sequence=values["sequence"] if video else None,
                     clothes_label=values["clothes_label"] if dataset == "ccvid" else None,
-                    num_frames=int(values["num_frames"]) if dataset == "ccvid" else None,
-                    sampled_frames=int(values["sampled_frames"]) if dataset == "ccvid" else None,
+                    num_frames=int(values["num_frames"]) if video else None,
+                    sampled_frames=int(values["sampled_frames"]) if video else None,
                     frame_paths=tuple(frames),
                 )
                 validate_sample(row, dataset, location)
@@ -282,7 +302,7 @@ def read_samples(path: Path, dataset: str) -> List[Sample]:
                 raise ValueError("{}：{}".format(location, error)) from error
     if not rows:
         raise ValueError("{}：空划分".format(path))
-    keys = [row.sequence if dataset == "ccvid" else row.path for row in rows]
+    keys = [row.sequence if video else row.path for row in rows]
     if len(keys) != len(set(keys)):
         raise ValueError("{}：重复样本".format(path))
     return rows
