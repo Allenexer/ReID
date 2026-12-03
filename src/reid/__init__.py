@@ -8,4 +8,5 @@ __all__ = [
     "logparse",
     "summary",
     "suite",
+    "figures",
 ]

@@ -21,6 +21,9 @@
 - `run_suite.py` — D 的统一实验入口：读取 `configs/suites/*.yml`，依次运行模型、
   统一评测并生成表格；`--dry-run` 只打印命令。suite 中的 `run_id` 决定
   `outputs/<run_id>/`，已有目录会被各 runner 拒绝覆盖。
+- `build_figures.py` — D 的图表入口：读取 `reports/tables/summary.csv`，
+  按数据集/协议生成 `reports/figures/*.png`；默认使用 cosine 口径，
+  可用 `--distance native` 切换。
 统一实验入口由 D 接入。Move 标准表可登记，正式相机过滤协议待课程确认。
 
 在 `ReID/` 执行，路径参数均相对当前调用目录：
