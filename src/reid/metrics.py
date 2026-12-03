@@ -5,7 +5,7 @@ from typing import Dict, Optional, Sequence
 
 import numpy as np
 
-PROTOCOLS = ("market1501", "ccvid_general", "ccvid_cc", "ccvid_sc")
+PROTOCOLS = ("market1501", "ccvid_general", "ccvid_cc", "ccvid_sc", "vreid")
 
 
 @dataclass(frozen=True)

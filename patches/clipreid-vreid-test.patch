@@ -1,0 +1,19 @@
+--- a/test.py
++++ b/test.py
+@@ -1,4 +1,16 @@
+ import os
++import sys
++
++# Course VReID tracklet evaluation uses the project's CLIP-ReID runner.
++if __name__ == "__main__" and sys.argv[1:2] == ["--vreid"]:
++    from pathlib import Path
++
++    root = Path(__file__).resolve().parents[2]
++    runner = root / "scripts" / "run_clipreid.py"
++    os.execv(sys.executable, [
++        sys.executable, str(runner), "--config", "configs/clipreid/vreid.yml", *sys.argv[2:]
++    ])
++
+ from config import cfg_base as cfg
+ import argparse
+ from datasets.make_dataloader import make_dataloader

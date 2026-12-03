@@ -63,9 +63,9 @@ def _metadata(metrics: Dict[str, Any], config: Dict[str, Any], path: Path) -> No
     if not required <= metrics.keys() or metrics["schema_version"] != 1:
         raise ValueError("{}：缺少指标字段或 schema_version 不受支持".format(path))
     dataset, model = metrics["dataset"], metrics["model"]
-    if dataset not in {"market1501", "ccvid"} or model not in {"clipreid", "transreid"}:
+    if dataset not in {"market1501", "ccvid", "vreid"} or model not in {"clipreid", "transreid"}:
         raise ValueError("{}：不支持的 model/dataset；Move 正式协议尚未核实".format(path))
-    allowed = {"market1501"} if dataset == "market1501" else set(PROTOCOLS[1:])
+    allowed = {"ccvid_general", "ccvid_cc", "ccvid_sc"} if dataset == "ccvid" else {dataset}
     if metrics["protocol"] not in allowed or metrics["metric_scale"] != "0-1":
         raise ValueError("{}：协议或指标标度矛盾".format(path))
     if metrics["distance_metric"] not in {"squared_euclidean", "euclidean", "cosine"}:
@@ -105,7 +105,7 @@ def _metadata(metrics: Dict[str, Any], config: Dict[str, Any], path: Path) -> No
             or metrics["distance_metric"] != "squared_euclidean"
         ):
             raise ValueError("C 归档须为 L2 特征、平方欧氏距离且不重排序")
-        if dataset == "ccvid":
+        if dataset in {"ccvid", "vreid"}:
             frames = metrics["frames_per_sequence"]
             if type(frames) is not int or frames <= 0 or frames != datasets["NUM_FRAMES"]:
                 raise ValueError("请求帧数与配置矛盾")
@@ -117,7 +117,7 @@ def _metadata(metrics: Dict[str, Any], config: Dict[str, Any], path: Path) -> No
                 or datasets["FRAME_INDEX"] < 0
                 or (frames > 1 and datasets["FRAME_INDEX"] != 0)
             ):
-                raise ValueError("CCVID 抽帧/聚合元数据矛盾")
+                raise ValueError("视频抽帧/聚合元数据矛盾")
     except KeyError as error:
         raise ValueError("{}：配置或指标缺少字段 {}".format(path, error)) from error
 
@@ -134,7 +134,7 @@ def compare_manifest(run_manifest: Manifest, source: Manifest) -> Dict[str, Any]
             same = (run_manifest.data_root / row.path).resolve() == (
                 source.data_root / reference.path
             ).resolve() and (row.pid, row.camid) == (reference.pid, reference.camid)
-            if run_manifest.dataset == "ccvid":
+            if run_manifest.dataset in {"ccvid", "vreid"}:
                 same = same and (
                     row.sequence,
                     row.clothes_label,
@@ -187,7 +187,7 @@ def load_run(run_dir: Path) -> RunArtifacts:
         ):
             raise ValueError("{}：Market1501 清单须保留生产者 JPG 字典序".format(split))
         for row in rows:
-            key = row.sequence if dataset == "ccvid" else row.path
+            key = row.sequence if dataset in {"ccvid", "vreid"} else row.path
             if key in seen:
                 raise ValueError("{}：query/gallery 重复样本 {}".format(root, key))
             seen.add(key)
@@ -253,7 +253,7 @@ def load_run(run_dir: Path) -> RunArtifacts:
     manifest = Manifest(
         dataset,
         metrics["protocol"],
-        "sequence" if dataset == "ccvid" else "image",
+        "sequence" if dataset in {"ccvid", "vreid"} else "image",
         Path(config["DATASETS"]["ROOT_DIR"]),
         splits,
         "producer_order",
@@ -303,7 +303,7 @@ def evaluate_run(run_dir: Path, protocol: str, distance: str, output_dir: Path) 
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     run = load_run(run_dir)
-    expected_dataset = "market1501" if protocol == "market1501" else "ccvid"
+    expected_dataset = "ccvid" if protocol.startswith("ccvid_") else protocol
     if run.metrics["dataset"] != expected_dataset:
         raise ValueError("评测协议与运行数据集不一致")
     data_root = run.manifest.data_root.resolve()
