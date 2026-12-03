@@ -9,4 +9,5 @@ __all__ = [
     "summary",
     "suite",
     "figures",
+    "linear_classifier",
 ]
