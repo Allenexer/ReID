@@ -1,14 +1,20 @@
 # 源码
 
-`src/reid/` 是各成员实现的 Python 包；当前只保留职责占位：
+`src/reid/` 是各成员实现的 Python 包：
 
 - `manifest.py` — 数据集 manifest 生成与校验（A）
 - `metrics.py` — mAP/CMC 评测（A）
+- `features.py` — 特征校验与距离计算（A）
+- `artifacts.py` — 运行归档校验与统一评测（A）
+- `storage.py` — JSON、指纹与目录发布辅助（A）
+- `adapters/` — Market1501 / Move / CCVID 数据适配（A/C）
+- `clipreid.py` — CLIP-ReID 推理与归档（C）
+- `transreid.py` — TransReID 推理与归档（B）
 - `logparse.py` — 上游日志解析（B）
+- `summary.py` — 统一评测汇总与报告表格（D）
 
 接口、数据结构、命令行参数与实现均由对应负责人设计；跨成员使用时由双方协商
-并同步。规划中：`adapters/`（Move/CCVID → manifest）、
-`features.py`（特征提取/距离矩阵）。
+并同步。
 
 规则：
 

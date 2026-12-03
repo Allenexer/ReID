@@ -14,6 +14,10 @@
   清单、配置、环境和 git 版本。
 - `log_to_metrics.py` — 将已有 TransReID/CLIP-ReID `test_log.txt` 转成指标 JSON；
   完整归档优先使用 `run_transreid.py`。
+- `build_tables.py` — D 的汇总入口：扫描
+  `outputs/*/evaluation/<protocol>/<distance>/metrics.json`，只接收
+  `status=success` 且 `evaluation_source=reid_unified` 的结果，生成
+  `reports/tables/summary.{csv,md}`；生成文件禁止手改。
 统一实验入口由 D 接入。Move 标准表可登记，正式相机过滤协议待课程确认。
 
 在 `ReID/` 执行，路径参数均相对当前调用目录：
