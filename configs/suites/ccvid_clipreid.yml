@@ -1,0 +1,31 @@
+suite: ccvid-clipreid
+experiments:
+  - name: clipreid-ccvid-1frame
+    run_id: clipreid-ccvid-1frame-repro
+    runner: clipreid
+    config: configs/clipreid/ccvid_multiframe.yml
+    frames: 1
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
+
+  - name: clipreid-ccvid-4frame
+    run_id: clipreid-ccvid-4frame-repro
+    runner: clipreid
+    config: configs/clipreid/ccvid_multiframe.yml
+    frames: 4
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
+
+  - name: clipreid-ccvid-8frame
+    run_id: clipreid-ccvid-8frame-repro
+    runner: clipreid
+    config: configs/clipreid/ccvid_multiframe.yml
+    frames: 8
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234

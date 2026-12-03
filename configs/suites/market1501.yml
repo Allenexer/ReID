@@ -1,0 +1,20 @@
+suite: market1501-baselines
+experiments:
+  - name: transreid-market
+    run_id: transreid-market-repro
+    runner: transreid
+    config: configs/transreid/market1501.yml
+    manifest: data/processed/manifests/market1501.json
+    protocols: [market1501]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
+
+  - name: clipreid-market
+    run_id: clipreid-market-repro
+    runner: clipreid
+    config: configs/clipreid/market1501.yml
+    protocols: [market1501]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
