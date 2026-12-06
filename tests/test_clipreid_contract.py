@@ -30,10 +30,10 @@ def test_export_load_evaluate_preserves_source(successful_run, distance, expecte
     assert metrics["evaluation_source"] == "reid_unified"
     assert metrics["distance_metric"] == expected
     assert metrics["num_valid_query"] == 1 and metrics["num_skipped_query"] == 0
-    verification = json.loads((target / "verification.json").read_text())
+    verification = json.loads((target / "verification.json").read_text(encoding="utf-8"))
     assert verification["same_matrix_comparison"]["status"] == "passed"
     assert verification["source_hashes"] == before
-    assert json.loads((target / "status.json").read_text())["status"] == "success"
+    assert json.loads((target / "status.json").read_text(encoding="utf-8"))["status"] == "success"
     if distance == "cosine":
         np.testing.assert_array_equal(np.load(target / "distmat.npy"), [[1, 0]])
         assert verification["native_cosine_order_different_queries"] == 0
@@ -94,7 +94,7 @@ def test_rejects_inconsistent_archive(successful_run, tmp_path, problem):
         (run / "query_features.npy").unlink()
     elif problem in {"normalization", "metric", "frames"}:
         path = run / "metrics.json"
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         if problem == "normalization":
             data["feature_normalization"] = "none"
         elif problem == "frames":
@@ -104,7 +104,8 @@ def test_rejects_inconsistent_archive(successful_run, tmp_path, problem):
         path.write_text(json.dumps(data))
     elif problem == "config":
         path = run / "config.yaml"
-        path.write_text(path.read_text().replace("RE_RANKING: false", "RE_RANKING: true"))
+        content = path.read_text(encoding="utf-8")
+        path.write_text(content.replace("RE_RANKING: false", "RE_RANKING: true"))
     elif problem == "nan":
         np.save(run / "distmat.npy", np.array([[np.nan, 0]], dtype=np.float32))
     else:
@@ -157,13 +158,13 @@ def test_native_cosine_finite_precision_sort_difference_is_recorded(successful_r
     np.save(run / "gallery_features.npy", g)
     np.save(run / "distmat.npy", np.array([[0, 0]], dtype=np.float32))
     path = run / "metrics.json"
-    metrics = json.loads(path.read_text())
+    metrics = json.loads(path.read_text(encoding="utf-8"))
     metrics.update(mAP=0.5, rank1=0.0)
     path.write_text(json.dumps(metrics))
     target = run / "evaluation/cosine"
     result = evaluate_run(run, "market1501", "cosine", target)
     assert result["rank1"] == 1
-    verification = json.loads((target / "verification.json").read_text())
+    verification = json.loads((target / "verification.json").read_text(encoding="utf-8"))
     assert verification["native_cosine_order_different_queries"] == 1
     assert verification["native_cosine_absolute_difference"]["mAP"] == 0.5
 
@@ -221,7 +222,7 @@ def test_ccvid_archive_preserves_sampling_and_protocols(tmp_path, frames):
         metrics = evaluate_run(run, protocol, "native", target)
         assert metrics["mAP"] == round(mean_ap, 6) and metrics["rank1"] == rank1
         assert metrics["frames_per_sequence"] == frames
-        comparison = json.loads((target / "verification.json").read_text())[
+        comparison = json.loads((target / "verification.json").read_text(encoding="utf-8"))[
             "same_matrix_comparison"
         ]
         assert comparison["status"] == (

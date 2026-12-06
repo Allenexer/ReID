@@ -94,7 +94,7 @@ def parity(upstream_root, tmp_path, request, producer, protocol, data):
         timeout=180,
     )
     assert result.returncode == 0, "固定上游执行失败（依赖需单独就绪）：\n" + result.stderr
-    original = json.loads(output.read_text())
+    original = json.loads(output.read_text(encoding="utf-8"))
     unified = evaluate_rank(**data, protocol=protocol)
     expected_cmc = np.asarray(original["cmc"])[: len(unified.cmc)]
     np.testing.assert_allclose(unified.cmc, expected_cmc, rtol=0, atol=1e-6)
@@ -241,7 +241,7 @@ output.write_text(json.dumps(result))
         timeout=60,
     )
     assert result.returncode == 0, result.stderr
-    records = json.loads(output.read_text())
+    records = json.loads(output.read_text(encoding="utf-8"))
     for split, rows in manifest.splits.items():
         assert len(rows) == len(records[split])
         for actual, expected in zip(rows, records[split]):

@@ -73,10 +73,11 @@ def test_vreid_manifest_roundtrip_preserves_course_split_and_all_frame_validatio
     save_manifest(manifest, target, verify_images=True)
     loaded = load_manifest(target)
     assert loaded.splits == manifest.splits
-    report = json.loads(target.with_suffix(".validation.json").read_text())
+    report = json.loads(target.with_suffix(".validation.json").read_text(encoding="utf-8"))
     assert report["valid"] and report["verified_images"] == 6
     assert report["statistics"]["query"] == {"samples": 2, "identities": 2, "frames": 3}
-    assert "clothes_label" not in (target.parent / "vreid/query.csv").read_text().splitlines()[0]
+    query_csv = (target.parent / "vreid/query.csv").read_text(encoding="utf-8")
+    assert "clothes_label" not in query_csv.splitlines()[0]
 
 
 @pytest.mark.parametrize(

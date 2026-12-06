@@ -207,7 +207,7 @@ def test_saved_config_can_be_reloaded_by_yacs(tmp_path, monkeypatch):
     restored.merge_from_file(str(tmp_path / "run" / "config.yaml"))
     assert restored.MODEL.DEVICE_ID == "0"
     assert restored.MODEL.TRANSFORMER_TYPE == "None"
-    status = json.loads((tmp_path / "run" / "status.json").read_text())
+    status = json.loads((tmp_path / "run" / "status.json").read_text(encoding="utf-8"))
     assert status["status"] == "success"
 
 
@@ -227,6 +227,6 @@ def test_failed_inference_preserves_error_and_metadata(tmp_path, monkeypatch):
     assert (output / "config.yaml").is_file()
     assert (output / "env.txt").is_file()
     assert (output / "git.txt").is_file()
-    assert "inference failed" in (output / "error.txt").read_text()
-    assert json.loads((output / "status.json").read_text())["status"] == "failed"
+    assert "inference failed" in (output / "error.txt").read_text(encoding="utf-8")
+    assert json.loads((output / "status.json").read_text(encoding="utf-8"))["status"] == "failed"
     assert not (output / "metrics.json").exists()

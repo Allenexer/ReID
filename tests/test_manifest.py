@@ -74,14 +74,14 @@ def test_manifest_round_trip_relative_root_and_hashes(tmp_path):
     save_manifest(manifest, target)
     loaded = load_manifest(target)
     assert loaded == manifest
-    index = json.loads(target.read_text())
+    index = json.loads(target.read_text(encoding="utf-8"))
     assert ".." in index["data_root"]
     assert "rows" not in index["splits"]["gallery"]
     assert index["splits"]["gallery"]["csv"] == "market1501/gallery.csv"
     with pytest.raises(FileExistsError):
         save_manifest(manifest, target)
     csv = target.parent / index["splits"]["gallery"]["csv"]
-    csv.write_text(csv.read_text() + "\n")
+    csv.write_text(csv.read_text(encoding="utf-8") + "\n")
     with pytest.raises(ValueError, match="SHA256"):
         load_manifest(target)
 
@@ -118,7 +118,10 @@ def test_symlink_escape_and_corrupt_image(tmp_path):
     image.touch()
     selected = manifest.data_root / manifest.splits["query"][0].path
     selected.unlink()
-    selected.symlink_to(image)
+    try:
+        selected.symlink_to(image)
+    except OSError as error:
+        pytest.skip("当前环境不支持创建符号链接：{}".format(error))
     assert not validate_manifest(manifest).valid
 
 
@@ -131,7 +134,8 @@ def test_verify_images_report_counts_all_decoded_images(tmp_path):
             Image.new("RGB", (2, 2)).save(manifest.data_root / row.path)
     target = tmp_path / "index.json"
     save_manifest(manifest, target, verify_images=True)
-    assert json.loads(target.with_suffix(".validation.json").read_text())["verified_images"] == 4
+    validation = target.with_suffix(".validation.json")
+    assert json.loads(validation.read_text(encoding="utf-8"))["verified_images"] == 4
 
 
 def test_ccvid_build_uses_file_order_and_session3(tmp_path):

@@ -36,7 +36,7 @@ def test_evaluate_cli_works_outside_project(successful_run, project_root, tmp_pa
         cwd=tmp_path,
     )
     assert result.returncode == 0, result.stderr
-    metrics = json.loads((target / "metrics.json").read_text())
+    metrics = json.loads((target / "metrics.json").read_text(encoding="utf-8"))
     assert metrics["schema_version"] == 1 and metrics["metric_scale"] == "0-1"
     assert metrics["model"] == "clipreid" and metrics["dataset"] == "market1501"
     again = cli(
@@ -87,7 +87,7 @@ def test_dataset_cli_move_success_and_raw_unchanged(project_root, tmp_path):
     arguments = ["--dataset", "move", "--root", root, "--labels", labels, "--manifest", manifest]
     result = cli(project_root, "check_dataset.py", *arguments, cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    assert json.loads(manifest.with_suffix(".validation.json").read_text())["valid"]
+    assert json.loads(manifest.with_suffix(".validation.json").read_text(encoding="utf-8"))["valid"]
     assert (manifest.parent / "move/query.csv").is_file()
     assert hashes == {path.name: sha256(path) for path in root.iterdir()}
     assert cli(project_root, "check_dataset.py", *arguments).returncode != 0
@@ -111,7 +111,11 @@ def test_dataset_cli_failure_has_no_partial_output(project_root, tmp_path):
 
 def test_evaluate_cli_without_valid_query_fails(successful_run, project_root, tmp_path):
     path = successful_run / "query.csv"
-    text = path.read_text().replace("0001_c1s1", "0002_c1s1").replace(",1,0,0", ",2,0,0")
+    text = (
+        path.read_text(encoding="utf-8")
+        .replace("0001_c1s1", "0002_c1s1")
+        .replace(",1,0,0", ",2,0,0")
+    )
     path.write_text(text)
     target = tmp_path / "invalid-result"
     result = cli(
