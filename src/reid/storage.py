@@ -67,9 +67,11 @@ def new_directory(target: Path) -> Iterator[Path]:
         # mkdir 原子占位，防止并发发布覆盖空目录；失败时不动其他进程的目标。
         target.mkdir()
         try:
+            target.rmdir()  # Windows: os.replace 不能覆盖已存在的目录
             os.replace(str(temporary), str(target))
         except BaseException:
-            target.rmdir()
+            if target.exists():
+                target.rmdir()
             raise
     finally:
         if temporary.exists():

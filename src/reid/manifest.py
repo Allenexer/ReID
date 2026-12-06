@@ -439,8 +439,14 @@ def save_manifest(manifest: Manifest, path: Path, verify_images: bool = False) -
         write_json(temporary / path.name, index)
         write_json(temporary / validation.name, report.as_dict())
         directory.mkdir()
+        try:
+            directory.rmdir()  # Windows: os.replace 不能覆盖已存在的目录
+            os.replace(str(csv_dir), str(directory))
+        except BaseException:
+            if directory.exists():
+                directory.rmdir()
+            raise
         published.append(directory)
-        os.replace(str(csv_dir), str(directory))
         for target in (validation, path):
             os.link(str(temporary / target.name), str(target))
             published.append(target)
