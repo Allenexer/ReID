@@ -7,8 +7,9 @@
 | 数据集 | 来源/链接 | 角色 | 规模 | 下载日期 | 校验和 | 本地路径 | 状态 |
 |---|---|---|---|---|---|---|---|
 | Market1501 | <https://www.kaggle.com/datasets/pengcw1/market-1501> | 主评测，可训练 | train 751 ID/12936；query 750 ID/3368；gallery 15913 | 2026-11-01 | SHA256 见下 | `data/raw/Market-1501-v15.09.15/` | 本机已下载、解压并全量解码校验 |
-| Move | 课程提供 | 验证，仅测试 | 200 ID/800 query，含遮挡 | TBD | TBD | `data/raw/move/` | 待发布 |
+| Move | 课程提供 | 验证，仅测试 | 旧文档：200 ID/800 query | TBD | TBD | `data/raw/move/` | 本机未取得，发布状态及与 VReID 的关系待确认 |
 | CCVID | [Google Drive 压缩包](https://drive.google.com/file/d/1vkZxm5v-aBXa_JEi23MMeW4DgisGtS4W/view)，[整理版项目](https://github.com/guxinqian/Simple-CCReID#ccvid-dataset) | 换衣加分 | 226 ID / 2856 序列 / 347833 帧 | 2026-11-01 | SHA256 见下 | `data/raw/ccvid/` | 本机已下载、解压并校验 |
+| VReID | 用户提供的 `../VReID.zip` | 与 C 的课程 VReID 入口一致 | 186 query / 186 gallery 轨迹 / 12600 测试帧 | 2026-12-06 接收并解压 | SHA256 见下 | `data/raw/VReID/` | CRC、全量解码与 manifest 校验通过 |
 
 ## Market1501 本机下载与 A 清单验收
 
@@ -124,5 +125,28 @@ sha256sum -c CCVID.zip.sha256
 
 ## 重建步骤
 
-Market1501 下载解压到 `data/raw/` 后，运行 A 提供的 manifest 生成命令；该命令由 A
-在实现 `scripts/check_dataset.py` 时确定，并补充到此处。详细说明见 `docs/DATA.md`。
+Market1501、CCVID 和 VReID 的生成命令见 `docs/DATA.md` 与 `docs/A_EVALUATION.md`。
+已有 manifest 拒绝覆盖，重建时使用新输出名；数据与 manifest 均不入 Git。
+
+## VReID 本机接收与验收（2026-12-06）
+
+原始文件为工作区根目录的 `VReID.zip`，69896537 字节；保留原包不移动。
+SHA256：
+
+```text
+50f992bcab90f0217cc9351c73e8b0550add759ba0cfd165a4fc321949a3d566
+```
+
+全部 ZIP 条目 CRC 通过；提取数据和标签共 18667 个文件，跳过 macOS 元数据与目录条目。
+数据位于 `data/raw/VReID/`；18660 张 JPG 全量解码通过，包括训练 6060 张与测试 12600 张。
+训练 93 ID / 186 轨迹，测试 186 ID / 372 轨迹，训练与测试身份不重叠。
+query_IDX 选出 186 条相机 1 轨迹；其余 186 条相机 2 轨迹为 gallery。
+T=1/4/8 实际采样总帧数为 372/1481/2837，短轨迹不重复补帧。
+
+默认单帧清单为 `data/processed/manifests/vreid.json`、`vreid/query.csv,gallery.csv`
+和 `vreid.validation.json`，只登记测试划分。原始轨迹、query 索引与标签未改写。
+准备记录和本轮全量图片复验记录位于 `data/archives/vreid/`。
+上述路径均由 `.gitignore` 的 `data/*` 覆盖，工作区外的原始 ZIP 也不属于本 Git 仓库。
+
+该包与当前 C 的 VReID 读取器和实验规模一致；来源未附课程发布通知，
+不能据文件名把 VReID 改称为旧文档中的 Move，亦不能据此确认 Move 的发布状态。

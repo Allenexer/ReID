@@ -23,6 +23,7 @@ third_party/*
 !third_party/README.md
 
 # Data & large artifacts (keep the README)
+# Includes VReID frames, downloaded archives, and generated manifests.
 data/*
 !data/README.md
 outputs/*

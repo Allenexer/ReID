@@ -16,6 +16,7 @@ from .storage import inside, read_json, relative_path, sha256, write_json
 
 BASE_FIELDS = ("index", "path", "pid", "camid", "viewid")
 CCVID_FIELDS = ("sequence", "clothes_label", "num_frames", "sampled_frames", "frame_paths")
+VREID_FIELDS = ("sequence", "num_frames", "sampled_frames", "frame_paths")
 EXPECTED = {
     "market1501": {
         "train": {"samples": 12936, "identities": 751},
@@ -117,6 +118,33 @@ def build_manifest(dataset: str, root: Path, labels: Optional[Path] = None) -> M
         protocol, unit, sorting = "ccvid_general", "sequence", "split_file_order"
         sources["url"] = "https://github.com/guxinqian/Simple-CCReID"
         sources["split_sha256"] = {split: sha256(root / (split + ".txt")) for split in splits}
+    elif dataset == "vreid":
+        from .adapters.vreid import TEST_INDEX_FILES, load_vreid_splits
+
+        query, gallery = load_vreid_splits(root)
+        splits = {
+            split: [
+                Sample(
+                    index=index,
+                    path=row.frame_path.relative_to(root).as_posix(),
+                    pid=row.pid,
+                    camid=row.camid,
+                    sequence=row.sequence,
+                    num_frames=row.num_frames,
+                    sampled_frames=len(row.frame_paths),
+                    frame_paths=tuple(
+                        path.relative_to(root).as_posix() for path in row.frame_paths
+                    ),
+                )
+                for index, row in enumerate(rows)
+            ]
+            for split, rows in (("query", query), ("gallery", gallery))
+        }
+        protocol, unit, sorting = "vreid", "sequence", "query_IDX_then_track_table_order"
+        sources.update(
+            split_version="course_matlab_tracks",
+            index_sha256={name: sha256(root / name) for name in TEST_INDEX_FILES},
+        )
     elif dataset == "move":
         from .adapters.move import load_move
 
@@ -189,29 +217,56 @@ def validate_manifest(manifest: Manifest, verify_images: bool = False) -> Valida
     """检查规模、身份泄漏、全部路径；显式选择时全量解码图片。"""
     report = ValidationReport([], {})
     expected_splits = (
-        {"query", "gallery"} if manifest.dataset == "move" else {"train", "query", "gallery"}
+        {"query", "gallery"}
+        if manifest.dataset in {"move", "vreid"}
+        else {"train", "query", "gallery"}
     )
-    if manifest.dataset not in {"market1501", "ccvid", "move"}:
+    if manifest.dataset not in {"market1501", "ccvid", "move", "vreid"}:
         report.errors.append("非法数据集：{}".format(manifest.dataset))
-    expected_protocol = {"market1501": "market1501", "ccvid": "ccvid_general", "move": "pending"}
+    expected_protocol = {
+        "market1501": "market1501", "ccvid": "ccvid_general", "move": "pending", "vreid": "vreid"
+    }
     if manifest.protocol != expected_protocol.get(manifest.dataset):
         report.errors.append("数据集与清单协议不一致")
     if manifest.schema_version != 1 or manifest.sample_unit != (
-        "sequence" if manifest.dataset == "ccvid" else "image"
+        "sequence" if manifest.dataset in {"ccvid", "vreid"} else "image"
     ):
         report.errors.append("schema_version/sample_unit 不受支持")
     if set(manifest.splits) != expected_splits:
         report.errors.append("划分须为 {}".format(sorted(expected_splits)))
+    vreid_samples = {}
+    vreid_order = {}
+    if manifest.dataset == "vreid":
+        from .adapters.vreid import load_vreid_splits
+
+        try:
+            # Ask C's reader for every frame; keep its MATLAB order and validation.
+            frame_count = max(
+                (row.num_frames or 0 for rows in manifest.splits.values() for row in rows),
+                default=1,
+            )
+            query, gallery = load_vreid_splits(manifest.data_root, num_frames=frame_count)
+            vreid_samples = {row.sequence: row for row in query + gallery}
+            vreid_order = {
+                "query": [row.sequence for row in query],
+                "gallery": [row.sequence for row in gallery],
+            }
+        except (ValueError, OSError, KeyError) as error:
+            report.errors.append("VReID 原始轨迹校验失败：{}".format(error))
     seen = set()
     identities = {}
     for split, rows in manifest.splits.items():
         identities[split] = {row.pid for row in rows}
         statistics = {"samples": len(rows), "identities": len(identities[split])}
-        if manifest.dataset == "ccvid":
+        if manifest.dataset in {"ccvid", "vreid"}:
             statistics["frames"] = sum(row.num_frames or 0 for row in rows)
         report.statistics[split] = statistics
         if not rows:
             report.errors.append("{}：空划分".format(split))
+        if manifest.dataset == "vreid" and vreid_order and (
+            [row.sequence for row in rows] != vreid_order.get(split)
+        ):
+            report.errors.append("{}：VReID 划分或轨迹顺序与 MATLAB 索引不一致".format(split))
         for key, expected in manifest.expected.get(split, {}).items():
             if statistics[key] != expected:
                 report.errors.append(
@@ -223,9 +278,13 @@ def validate_manifest(manifest: Manifest, verify_images: bool = False) -> Valida
                 validate_sample(row, manifest.dataset, location)
                 if row.index != index:
                     raise ValueError("{}：index 须连续，期望 {}".format(location, index))
-                key = row.sequence if manifest.dataset == "ccvid" else row.path
+                key = row.sequence if manifest.dataset in {"ccvid", "vreid"} else row.path
                 path = inside(manifest.data_root, row.path, location)
-                resolved_key = inside(manifest.data_root, key, location)
+                resolved_key = (
+                    (manifest.data_root.resolve(), key)
+                    if manifest.dataset == "vreid"
+                    else inside(manifest.data_root, key, location)
+                )
                 if resolved_key in seen:
                     raise ValueError("{}：重复样本或划分泄漏 {}".format(location, key))
                 seen.add(resolved_key)
@@ -240,6 +299,21 @@ def validate_manifest(manifest: Manifest, verify_images: bool = False) -> Valida
                     for frame in row.frame_paths:
                         if not inside(manifest.data_root, frame, location).is_file():
                             raise FileNotFoundError(frame)
+                elif manifest.dataset == "vreid" and vreid_samples:
+                    original = vreid_samples.get(row.sequence)
+                    if original is None:
+                        raise ValueError("{}：VReID 轨迹不在原始索引中".format(location))
+                    if (row.pid, row.camid, row.num_frames) != (
+                        original.pid, original.camid, original.num_frames
+                    ):
+                        raise ValueError("{}：VReID 标签或原序列帧数不一致".format(location))
+                    paths = list(original.frame_paths)
+                    sampled = [
+                        inside(manifest.data_root, frame, location) for frame in row.frame_paths
+                    ]
+                    selected = set(sampled)
+                    if sampled != [frame for frame in paths if frame in selected]:
+                        raise ValueError("{}：采样帧不属于原轨迹或顺序错误".format(location))
                 for image in paths:
                     image.resolve().relative_to(manifest.data_root.resolve())
                     if verify_images:
@@ -264,11 +338,9 @@ def validate_manifest(manifest: Manifest, verify_images: bool = False) -> Valida
 def read_samples(path: Path, dataset: str) -> List[Sample]:
     """严格读取生产者 CSV，不排序、不重编号、不按 basename 匹配。"""
     video = dataset in {"ccvid", "vreid"}
-    fields = BASE_FIELDS
-    if video:
-        fields += CCVID_FIELDS if dataset == "ccvid" else (
-            "sequence", "num_frames", "sampled_frames", "frame_paths"
-        )
+    fields = BASE_FIELDS + (
+        CCVID_FIELDS if dataset == "ccvid" else VREID_FIELDS if dataset == "vreid" else ()
+    )
     rows = []
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -309,7 +381,9 @@ def read_samples(path: Path, dataset: str) -> List[Sample]:
 
 
 def _write_samples(path: Path, rows: List[Sample], dataset: str) -> None:
-    fields = BASE_FIELDS + (CCVID_FIELDS if dataset == "ccvid" else ())
+    fields = BASE_FIELDS + (
+        CCVID_FIELDS if dataset == "ccvid" else VREID_FIELDS if dataset == "vreid" else ()
+    )
     with path.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -403,8 +477,13 @@ def load_manifest(path: Path) -> Manifest:
     if "\\" in data["data_root"] or not data["data_root"]:
         raise ValueError("{}：data_root 须为非空 POSIX 路径".format(path))
     dataset = data["dataset"]
-    allowed_splits = {"query", "gallery"} if dataset == "move" else {"train", "query", "gallery"}
-    if dataset not in {"market1501", "ccvid", "move"} or set(data["splits"]) != allowed_splits:
+    allowed_splits = (
+        {"query", "gallery"} if dataset in {"move", "vreid"} else {"train", "query", "gallery"}
+    )
+    if (
+        dataset not in {"market1501", "ccvid", "move", "vreid"}
+        or set(data["splits"]) != allowed_splits
+    ):
         raise ValueError("{}：数据集或划分不合法".format(path))
     splits = {}
     for split, metadata in data["splits"].items():

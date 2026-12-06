@@ -12,7 +12,9 @@ from src.reid.manifest import build_manifest, save_manifest  # noqa: E402
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", required=True, choices=("market1501", "ccvid", "move"))
+    parser.add_argument(
+        "--dataset", required=True, choices=("market1501", "ccvid", "move", "vreid")
+    )
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--labels", type=Path)

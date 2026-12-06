@@ -36,13 +36,16 @@ conda run -n rl_v2 python scripts/evaluate.py --run-dir outputs/<run> \
   --protocol ccvid_general --distance native \
   --output-dir outputs/<run>/evaluation/ccvid_general/native
 
-# 同时发现原有测试和工作区根目录 test/ 中的 A 测试
-conda run -n rl_v2 python -m pytest -c pyproject.toml tests ../test -ra
+# 普通测试；A 的测试已整理进仓库
+conda run -n rl_v2 python -m pytest -c pyproject.toml tests \
+  -m 'not local_data and not upstream' -ra
 ```
 
 A 的接口、三种 CCVID 协议、距离统一、测试依赖及 B/D 交接见
-[`docs/A_EVALUATION.md`](docs/A_EVALUATION.md)。`../test/` 位于本 Git 仓库外，
-提交或拷贝项目时须独立携带，不另复制一套。
+[`docs/A_EVALUATION.md`](docs/A_EVALUATION.md)。数据与上游验收命令见
+[`tests/README.md`](tests/README.md)，本轮交付包和边界见
+[`docs/A_DELIVERY.md`](docs/A_DELIVERY.md)。VReID 数据与清单已就绪，
+与早期 Move 名称的关系仍需课程依据。
 
 ## 目录
 

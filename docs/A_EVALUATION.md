@@ -1,7 +1,8 @@
 # A：数据、统一评测与 B/C/D 交接
 
-实现遵循工作区 `../prompt/plan.md`。源码在 `zzj_a_part`，新增测试在仓库外的
-`../test/`，两者交付时都需要携带。原始数据及基线归档只读，输出拒绝覆盖。
+A 的源码已通过 PR #3 合入 `main`；2026-12-06 在 `a_delivery` 整理测试交付并补齐
+VReID 数据清单入口。测试统一位于仓库内的 `tests/`，不依赖旧工作区的 `../test/`。
+原始数据及基线归档只读，输出拒绝覆盖。可复跑命令与依赖见 `tests/README.md`。
 
 ## 公共 Python 接口
 
@@ -33,10 +34,12 @@ conda run -n rl_v2 python scripts/check_dataset.py --dataset market1501 \
   --root data/raw --manifest data/processed/manifests/market1501.json --verify-images
 conda run -n rl_v2 python scripts/check_dataset.py --dataset ccvid \
   --root data/raw/ccvid --manifest data/processed/manifests/ccvid.json --verify-images
+conda run -n rl_v2 python scripts/check_dataset.py --dataset vreid \
+  --root data/raw/VReID --manifest data/processed/manifests/vreid.json --verify-images
 ```
 
 输出为 `<dataset>.json`、`<dataset>/train.csv,query.csv,gallery.csv` 和
-`<dataset>.validation.json`；Move 只有 query/gallery。索引含 schema_version=1、
+`<dataset>.validation.json`；Move/VReID 只有 query/gallery。索引含 schema_version=1、
 dataset/protocol/sample_unit/data_root、排序规则、来源、预期和实际规模及各 CSV SHA256。
 data_root 相对索引目录，CSV path 相对 data_root，使用 POSIX 路径。
 
@@ -48,8 +51,14 @@ Market1501 过滤 -1、保留 0，camid 减 1，JPG 路径字典序；官方目�
 CCVID 复用 C 的读取器，保留 txt 原行序、session3 相机偏移和序列边界。
 默认数据清单为 T=1、FRAME_INDEX=0，不替代运行的多帧清单。
 
+VReID 复用 C 的 `load_vreid_splits`：query 按 `query_IDX.mat` 的 1 起始轨迹行号顺序，
+gallery 为其余测试轨迹并保留轨迹表顺序；camid 保留原值。CSV 有 sequence、原帧数、
+实际采样数和 frame_paths，不制造 clothes_label 或 train。`--verify-images` 解码全部
+原测试帧，包含 T=1 未采样的帧；索引记录三份原始划分文件的 SHA256。
+
 Move 标准表为 `split,path,pid,camid`，camid 可为空，不制造 train 或相机。
-标签表映射和课程过滤协议未发布，manifest 的协议为 pending，正式指标暂不启用。
+本机尚无 Move 标签映射和课程过滤协议，manifest 的协议为 pending，正式指标暂不启用。
+本机已取得 VReID 结构数据，但现有文件不能证明 VReID 就是旧文档所称 Move。
 校验覆盖非空划分、越界、重复、非法标签、缺文件、规模、训练身份泄漏及查询身份集合；
 `--verify-images` 全量解码，CCVID 检查全部原始帧。失败时不删样本继续。
 
@@ -83,7 +92,7 @@ C 的历史产物没有签名的行序指纹，离线无法证明任意重新编
 
 | protocol | 同身份 gallery 的剔除规则 |
 |---|---|
-| `market1501` / `ccvid_general` | 同 camid |
+| `market1501` / `ccvid_general` / `vreid` | 同 camid |
 | `ccvid_cc` | 同 camid，或同衣服 |
 | `ccvid_sc` | 同 camid，或不同衣服 |
 
@@ -114,26 +123,27 @@ verification 保存上游 git/environment 原文、双方未舍入的指标及�
 D 只读取显式的 `evaluation/<protocol>/<distance>/metrics.json` 且 status 为 success，
 按 model/dataset/protocol/distance/帧数分组，使用 source_run 追溯原配置、环境和版本。
 原始与派生结果属于同一实验，不能重复计数；报告百分数保留 1 位。
-B 的导出与 D 的汇总仍为待接入契约，不代表双方已完成实现。
+B 的 TransReID 归档和 D 的汇总脚本已合入主线；真实结果仍须由各运行负责人提供。
 
 ## 验证和实际边界
 
 ```bash
 # 普通测试，不依赖数据、权重或上游
-conda run -n rl_v2 python -m pytest -c pyproject.toml tests ../test \
+conda run -n rl_v2 python -m pytest -c pyproject.toml tests \
   -m 'not local_data and not upstream' -ra
 
 # 本机完整数据规模和采样验收
-conda run -n rl_v2 python -m pytest -c pyproject.toml ../test/test_data_local.py \
-  -m local_data --data-root data/raw/ccvid --market-root data/raw -ra
+conda run -n rl_v2 python -m pytest -c pyproject.toml tests/test_data_local.py \
+  -m local_data --data-root data/raw/ccvid --market-root data/raw \
+  --vreid-root data/raw/VReID -ra
 
 # 固定上游手算、随机矩阵及真实数据加载顺序
-conda run -n rl_v2 python -m pytest -c pyproject.toml ../test/test_upstream_parity.py \
+conda run -n rl_v2 python -m pytest -c pyproject.toml tests/test_upstream_parity.py \
   -m upstream --upstream-root third_party --market-root data/raw \
   -k 'not real_run' --junitxml=outputs/a-parity.xml -ra
 
 # 获得真实基线归档后全矩阵 native/cosine 对拍
-conda run -n rl_v2 python -m pytest -c pyproject.toml ../test/test_upstream_parity.py \
+conda run -n rl_v2 python -m pytest -c pyproject.toml tests/test_upstream_parity.py \
   -m upstream --run-dir outputs/<run> --upstream-root third_party -k real_run -ra
 ```
 
@@ -142,12 +152,14 @@ conda run -n rl_v2 python -m pytest -c pyproject.toml ../test/test_upstream_pari
 NumPy 2 已移除的 `np.in1d`，其独立子进程需 NumPy 1.26 环境；可通过
 `--upstream-pythonpath <目录>` 只向子进程提供依赖，不改上游函数或伪造 API。
 
-本次 `rl_v2` 原环境缺 PyYAML/yacs/ruff，将项目已有依赖装到 `/tmp/reid-a-deps`，
+以下是 2026-11-01 的历史验收环境记录，临时目录不是复现前提；当前准备方法见
+`tests/README.md`，当前交付记录见 `docs/A_DELIVERY.md`。
+当时 `rl_v2` 原环境缺 PyYAML/yacs/ruff，将项目已有依赖装到 `/tmp/reid-a-deps`，
 测试命令前加 `PYTHONPATH=/tmp/reid-a-deps`。固定上游源码只读下载至
 `/tmp/reid-a-upstream`，未伪装成完整 checkout；CCVID 子进程用
 `--upstream-pythonpath /tmp/reid-a-upstream-deps` 的 NumPy 1.26.4。
 常规 A 评测仍在 NumPy 2.2.6 下运行；无真实权重/GPU 推理的测试不能作为模型性能结果。
-当前缺少真实运行矩阵，真实 run 两项对拍保留显式 skip；Move 等待课程数据和协议。
+当时缺少真实运行矩阵，真实 run 两项对拍保留显式 skip。
 
 2026-11-01 本机最终验收为 **135 passed，2 skipped**，两项 skip 仅对应未提供真实
 run 的全矩阵对拍。固定上游手算/随机矩阵的最大 CMC 绝对误差为

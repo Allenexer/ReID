@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-06T08:54:30.349885+00:00",
+  "kind": "data_and_evaluator_validation_not_model_performance",
+  "branch": "a_delivery",
+  "base_commit": "f312afc0e1679a942f8190ae2c17eadf509620e5",
+  "environment": {
+    "python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "conda_environment": "rl_v2",
+    "versions": {
+      "numpy": "2.2.6",
+      "pytest": "9.0.3",
+      "PyYAML": "6.0.3",
+      "Pillow": "12.1.1",
+      "scipy": "1.15.2",
+      "matplotlib": "3.10.9",
+      "yacs": "0.1.8",
+      "ruff": "0.14.3",
+      "torch": "2.11.0+cu129"
+    }
+  },
+  "command_from_reid": "PYTHONPATH=/tmp/reid-a-delivery-deps conda run --no-capture-output -n rl_v2 python -m pytest tests --data-root data/raw/ccvid --market-root data/raw --vreid-root data/raw/VReID --upstream-root /tmp/reid-a-delivery-upstream --upstream-pythonpath /tmp/reid-a-delivery-upstream-deps --junitxml=reports/a_tests_20261206.xml -o junit_family=legacy -ra",
+  "tests": {
+    "collected": 174,
+    "passed": 172,
+    "skipped": 2,
+    "seconds": 45.007,
+    "skip_reasons": [
+      "真实 run 对拍未执行：请显式提供 --run-dir",
+      "真实 run 对拍未执行：请显式提供 --run-dir"
+    ]
+  },
+  "junit_sha256": "31e168051307a496bf0788bb6dfde10b6d71e486002f43a27458ba72b3d37374",
+  "source_and_test_sha256": {
+    "src/reid/manifest.py": "a4991b2015d4536868cbeceb174ea813d5e6dbeb720e520e32949a6e7d1ca6d3",
+    "src/reid/metrics.py": "c6565367cc72274121655eb9849ef9d4a82defd6a5b93c697559c3a2014d6d57",
+    "src/reid/features.py": "8fea67b33108f8b27ffa44a97adc9a6b793476d76e6b8ffd3f70f860cf7b4aee",
+    "src/reid/artifacts.py": "f5ac6df6a4fdd89ddea9f20b79e47922d29e11674e78ab9b15842b59e4eca4f8",
+    "src/reid/storage.py": "362913467bb67569839a8f1641795c24dd41475ee19935f2716b3bb5998bbfcc",
+    "scripts/check_dataset.py": "f101d019608cc1f3c8bea4d4ee1450386792746096ed78cb84a99450f45640ec",
+    "scripts/evaluate.py": "3fc0cded9e4382ab2cc4dc4dd69d27c47ced43069b8a32bc20d99915aab14c3b",
+    "tests/conftest.py": "6bd4687a9a688977735a3aa2cbff437bdf6385d7269bfb3afdbe2211bb403735",
+    "tests/test_ccvid.py": "cb9f09098719cbb25151d7602f5562597342675d9f26d64af1e0b9eb661111be",
+    "tests/test_ccvid_protocols.py": "d0b6201c8a460a3aa287aa7404ff610f97455bf6fb908003013c9931f162c609",
+    "tests/test_cli.py": "159bd74f1eab61109dfe3c799e256d8ad0b202bcfda3f2565e3bf42c9b00c6e4",
+    "tests/test_clipreid.py": "198d7647e76069d823055d71429115d0ac3fdea73af4252c95aca691ad1a92fc",
+    "tests/test_clipreid_contract.py": "d16b757a307e971b0b6e6ca6c3177428c9c0e07f3b1dde7b1ddab58fac7eccc8",
+    "tests/test_data_local.py": "fb89738325046c5878f9d359215fe697f49bda6dc15b1aaaf695e48416db246f",
+    "tests/test_figures.py": "ea6d389983854f6bf72111f23b9ea8bd890fc45bd35aad597fa8dc58fce72cb5",
+    "tests/test_linear_classifier.py": "3ecdb41368a891305bf6ab4e227eb678fa2e350235495e7dff0b3dc86bd74aa2",
+    "tests/test_logparse.py": "256b99ef5e2596253e5bf2e2d99506089edb8ba26bc0d0f82d4f5d8c13bc45fa",
+    "tests/test_manifest.py": "6c88a009e21af3c056702e5daa740a2876e46dd9fadd244d9eaa6c9f3b938993",
+    "tests/test_metrics.py": "4bae49b6afdb45655117e56f0547558d1336de4fa50f7fade9e354ab3132b391",
+    "tests/test_package.py": "efd9bcc3b215ce0548e6158d66243b028a43d176c36986c4e6c99ca0933a3968",
+    "tests/test_suite.py": "52eaf11707375e88e0a9046d50cab6b69a0378a0b9ff10c1130e6403f906ee04",
+    "tests/test_summary.py": "fb614061675d41c9a5605f3576552f417af24c4703eb0ac4ddf277846fe3f2d9",
+    "tests/test_transreid.py": "762ef0fd4f4c94fdf5335a86fa890479166bca149085a98ef43951994c12730a",
+    "tests/test_upstream_parity.py": "d0deca48f9b2609d4651182a93563ab8ca38426d9f9af872952a7bb79533e806",
+    "tests/test_vreid.py": "3081ba32d0ea671e41ee45fa868ab751e38170ee2832e217295870b9ff548e08"
+  },
+  "manifest_sha256": {
+    "market1501": {
+      "index_sha256": "c282639ee936cf368e72ce1821f12a7ab246f0db20e39707e71228204088231e",
+      "data_root": "/home/zjzheng/Lesson/CV/PJ/ReID/data/raw",
+      "split_rows": {
+        "train": 12936,
+        "query": 3368,
+        "gallery": 15913
+      }
+    },
+    "ccvid": {
+      "index_sha256": "5520242c22c75757745dbd949f61f064cd90d90b691c8845bf16ef67e7208c29",
+      "data_root": "/home/zjzheng/Lesson/CV/PJ/ReID/data/raw/ccvid",
+      "split_rows": {
+        "train": 948,
+        "query": 834,
+        "gallery": 1074
+      }
+    },
+    "vreid": {
+      "index_sha256": "da7f24ef07c76dfe943d07b0d15eb9e3387881bae2a09eb8e445dd1bfca18af9",
+      "data_root": "/home/zjzheng/Lesson/CV/PJ/ReID/data/raw/VReID",
+      "split_rows": {
+        "query": 186,
+        "gallery": 186
+      }
+    }
+  },
+  "data_validation": {
+    "market1501": {
+      "index_sha256": "c282639ee936cf368e72ce1821f12a7ab246f0db20e39707e71228204088231e",
+      "valid": true,
+      "errors": [],
+      "statistics": {
+        "train": {
+          "samples": 12936,
+          "identities": 751
+        },
+        "query": {
+          "samples": 3368,
+          "identities": 750
+        },
+        "gallery": {
+          "samples": 15913,
+          "identities": 751
+        }
+      },
+      "verified_images": 32217
+    },
+    "ccvid": {
+      "index_sha256": "5520242c22c75757745dbd949f61f064cd90d90b691c8845bf16ef67e7208c29",
+      "valid": true,
+      "errors": [],
+      "statistics": {
+        "train": {
+          "samples": 948,
+          "identities": 75,
+          "frames": 118613
+        },
+        "query": {
+          "samples": 834,
+          "identities": 151,
+          "frames": 116799
+        },
+        "gallery": {
+          "samples": 1074,
+          "identities": 151,
+          "frames": 112421
+        }
+      },
+      "verified_images": 347833
+    },
+    "vreid": {
+      "valid": true,
+      "errors": [],
+      "statistics": {
+        "query": {
+          "samples": 186,
+          "identities": 186,
+          "frames": 4816
+        },
+        "gallery": {
+          "samples": 186,
+          "identities": 186,
+          "frames": 7784
+        }
+      },
+      "verified_images": 12600
+    },
+    "all_vreid_archive_images": {
+      "valid": true,
+      "verified_images": 18660,
+      "train_images": 6060,
+      "test_images": 12600
+    }
+  },
+  "vreid_preparation": {
+    "prepared_at": "2026-12-06T08:43:54.446780+00:00",
+    "source": "user-provided local archive; publication date not independently verified",
+    "archive_path": "/home/zjzheng/Lesson/CV/PJ/VReID.zip",
+    "archive_bytes": 69896537,
+    "archive_sha256": "50f992bcab90f0217cc9351c73e8b0550add759ba0cfd165a4fc321949a3d566",
+    "crc_all_entries": true,
+    "zip_entries": 37904,
+    "extracted_files": 18667,
+    "extracted_bytes": 61467705,
+    "skipped_platform_metadata": 19237,
+    "destination": "/home/zjzheng/Lesson/CV/PJ/ReID/data/raw/VReID"
+  },
+  "upstream_evidence": [
+    {
+      "test": "test_pinned_market_hand_example[CLIP-ReID]",
+      "name": "CLIP-ReID/market1501",
+      "result": {
+        "producer": "CLIP-ReID",
+        "commit": "eb1898b72c882875f478bebfc6d41644eece0a5d",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "market1501",
+        "shape": [
+          3,
+          60
+        ],
+        "unified_mAP": 0.75,
+        "upstream_mAP": 0.75,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_market_hand_example[TransReID]",
+      "name": "TransReID/market1501",
+      "result": {
+        "producer": "TransReID",
+        "commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "market1501",
+        "shape": [
+          3,
+          60
+        ],
+        "unified_mAP": 0.75,
+        "upstream_mAP": 0.75,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_clothes_hand_example[ccvid_general]",
+      "name": "Simple-CCReID/ccvid_general",
+      "result": {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_general",
+        "shape": [
+          1,
+          60
+        ],
+        "unified_mAP": 0.8333333333333333,
+        "upstream_mAP": 0.8333333333333333,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_clothes_hand_example[ccvid_cc]",
+      "name": "Simple-CCReID/ccvid_cc",
+      "result": {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_cc",
+        "shape": [
+          1,
+          60
+        ],
+        "unified_mAP": 0.5,
+        "upstream_mAP": 0.5,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_clothes_hand_example[ccvid_sc]",
+      "name": "Simple-CCReID/ccvid_sc",
+      "result": {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_sc",
+        "shape": [
+          1,
+          60
+        ],
+        "unified_mAP": 1.0,
+        "upstream_mAP": 1.0,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_non_degenerate_matrix[CLIP-ReID]",
+      "name": "CLIP-ReID/market1501/random",
+      "result": {
+        "producer": "CLIP-ReID",
+        "commit": "eb1898b72c882875f478bebfc6d41644eece0a5d",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "market1501",
+        "shape": [
+          12,
+          180
+        ],
+        "unified_mAP": 0.08753852915288617,
+        "upstream_mAP": 0.08753852915288618,
+        "mAP_absolute_difference": 1.3877787807814457e-17,
+        "cmc_max_absolute_difference": 1.9868214962137642e-08,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_pinned_non_degenerate_matrix[TransReID]",
+      "name": "TransReID/market1501/random",
+      "result": {
+        "producer": "TransReID",
+        "commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "market1501",
+        "shape": [
+          12,
+          180
+        ],
+        "unified_mAP": 0.08753852915288617,
+        "upstream_mAP": 0.08753852915288618,
+        "mAP_absolute_difference": 1.3877787807814457e-17,
+        "cmc_max_absolute_difference": 1.9868214962137642e-08,
+        "upstream_numpy": "1.26.4",
+        "upstream_python": "3.10.20 (main, Mar 11 2026, 17:46:40) [GCC 14.3.0]",
+        "unified_numpy": "2.2.6"
+      }
+    },
+    {
+      "test": "test_real_market_loader_order[CLIP-ReID-0-e9859bf35cb0b706d391adc0b35999a8968a70c30d5ad57220eef8d8c0ee423b]",
+      "name": "CLIP-ReID/real_market_loader",
+      "result": {
+        "commit": "eb1898b72c882875f478bebfc6d41644eece0a5d",
+        "source_sha256": "e9859bf35cb0b706d391adc0b35999a8968a70c30d5ad57220eef8d8c0ee423b",
+        "checked_rows": {
+          "train": 12936,
+          "query": 3368,
+          "gallery": 15913
+        },
+        "viewid": 0,
+        "train_relabel": false
+      }
+    },
+    {
+      "test": "test_real_market_loader_order[TransReID-1-961c00a1fc9ee08a2ddc1844e21cf9efa5db1c60f5a5b7ad041332336812ab3d]",
+      "name": "TransReID/real_market_loader",
+      "result": {
+        "commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+        "source_sha256": "961c00a1fc9ee08a2ddc1844e21cf9efa5db1c60f5a5b7ad041332336812ab3d",
+        "checked_rows": {
+          "train": 12936,
+          "query": 3368,
+          "gallery": 15913
+        },
+        "viewid": 1,
+        "train_relabel": false
+      }
+    }
+  ],
+  "lint": {
+    "command": "python -m ruff check .",
+    "status": "passed"
+  },
+  "remaining_acceptance": [
+    "真实 B/C 模型 run 的全矩阵 native/cosine 对拍；缺少运行归档，明确跳过。",
+    "Move 是否发布、与 VReID 的对应关系、课程过滤协议仍需课程依据。",
+    "A 的 Market1501 manifest 不能替代 B 在 Colab 上使用的原始 manifest。"
+  ],
+  "a_changed_source_python38_syntax": "passed; syntax only, project runtime tested under Python 3.10"
+}
