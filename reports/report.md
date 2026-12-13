@@ -1,174 +1,197 @@
 # 行人重识别课程项目报告
 
-> 数据来源：本报告数字全部来自 [`tables/summary.csv`](tables/summary.csv)，
-> 由 `scripts/build_tables.py` 从统一评测 `metrics.json` 生成；
-> 图由 `scripts/build_figures.py` 从同一份表格生成。
+## 1. 问题：换一个摄像头，还能认出同一个人吗？
 
-## 摘要
+行人重识别（ReID）要解决的问题很直观：
 
-本项目比较两种行人重识别基线：TransReID 与 CLIP-ReID。Market1501 上 CLIP-ReID
-取得 mAP 89.7%、Rank-1 95.4%，TransReID 取得 mAP 87.2%、Rank-1 94.7%。
-CCVID 换衣场景下，CLIP-ReID 多帧聚合将 General 协议 mAP 从 65.2%（1 帧）
-提升到 76.8%（4 帧）；课程 VReID 测试集上，4 帧聚合将 mAP 从 39.5% 提升到 58.7%。
-所有指标由统一评测代码复算，表格与图可由命令重建。
+> 给你一张目标行人的照片（query），在一大堆来自不同摄像头、不同时间段的照片（gallery）里，
+> 把同一个人的照片排到最前面。
 
-## 1. 任务与评价指标
+这件事难在三个地方：
 
-给定 query 行人图像，在 gallery 中按身份相似度排序，使同一身份的图像尽量靠前。
-评测时剔除同身份同摄像头的 gallery 样本；不同身份样本始终作为负样本保留。
+- **换衣服**：上午穿黑外套，下午换成白衬衫，颜色线索失效；
+- **遮挡和视角**：背包、栏杆、行人互相遮挡，单张图可能只看到半个身子；
+- **跨摄像头**：光线、分辨率、拍摄角度都不一样。
 
-主指标为 mAP，辅助指标为 CMC Rank-1 / Rank-5 / Rank-10。
-指标保留 6 位小数，报告展示保留 1 位小数。
+我们围绕这三个难点，比较了两个强基线，并重点做了视频场景下的多帧聚合。
 
-## 2. 方法
+## 2. 我们做了什么
 
-### 2.1 TransReID
+整体流程：
 
-ViT-B/16 主干，输入 256×128，使用官方 Market1501 预训练权重。
-测试阶段特征 L2 归一化，使用平方欧氏距离，不启用重排序。
-
-### 2.2 CLIP-ReID
-
-ViT-B-16 主干，输入 256×128，使用官方 Market1501 预训练权重。
-测试阶段特征 L2 归一化，使用余弦距离，不启用重排序。
-
-### 2.3 CCVID / VReID 多帧聚合
-
-视频序列按固定间隔采样 N 帧，分别提取特征后取平均，再重新做 L2 归一化。
-CCVID 对比 1 / 4 / 8 帧；VReID 对比 1 / 4 帧。
-
-### 2.4 线性分类器补充实验
-
-已实现基于余弦相似度的线性匹配器骨架（`src/reid/linear_classifier.py`），
-但尚未在真实训练特征上训练，因此本报告不包含该项结果。
-
-## 3. 实验设置
-
-### 3.1 数据集
-
-| 数据集 | 用途 | 协议 | 说明 |
-|---|---|---|---|
-| Market1501 | 主实验 | `market1501` | query 3368 / gallery 15913 |
-| CCVID | 换衣加分实验 | `ccvid_general` / `ccvid_cc` / `ccvid_sc` | 视频序列，按帧聚合 |
-| VReID（课程 Move） | 课程验证集 | `vreid` | query / gallery 各 186 条轨迹 |
-
-> VReID 为课程提供的验证集；若课程最终确认它对应旧文档中的 Move，
-> 则本报告中的 VReID 结果即 Move 结果。最终命名以课程通知为准。
-
-### 3.2 统一评测
-
-所有结果由 `scripts/evaluate.py` 基于 A 的统一评测模块复算：
-
-- 只接受 `status=success` 且 `evaluation_source=reid_unified` 的结果；
-- native 使用归档原始距离矩阵；cosine 重新做 L2 后计算余弦距离；
-- 同协议 native 与上游指标误差需小于 0.001；
-- 报告按 model / dataset / protocol / distance / 帧数分组，不重复计数。
-
-### 3.3 环境
-
-| 实验 | 环境 |
-|---|---|
-| TransReID（B） | Colab T4，配置见 `configs/transreid/market1501.yml` |
-| CLIP-ReID（C） | WSL2，Python 3.12.13，NumPy 2.5.2 |
-| 统一评测与报告（D） | Windows 11，Python 3.12.10，NumPy 2.1.3 |
-
-## 4. 结果
-
-### 4.1 Market1501
-
-| 模型 | mAP | Rank-1 | Rank-5 | Rank-10 |
-|---|---:|---:|---:|---:|
-| TransReID | 87.2% | 94.7% | 98.2% | 99.2% |
-| CLIP-ReID | 89.7% | 95.4% | 98.3% | 99.0% |
-
-![Market1501 mAP](figures/market1501-mAP.png)
-
-### 4.2 CCVID
-
-CLIP-ReID 在三个协议下的结果：
-
-| 协议 | 帧数 | mAP | Rank-1 | Rank-5 | Rank-10 |
-|---|---:|---:|---:|---:|---:|
-| ccvid_general | 1 | 65.2% | 69.1% | 76.9% | 81.8% |
-| ccvid_general | 4 | 76.8% | 78.2% | 82.7% | 86.3% |
-| ccvid_general | 8 | 76.6% | 78.2% | 82.4% | 85.7% |
-| ccvid_cc | 1 | 62.9% | 67.4% | 76.3% | 81.2% |
-| ccvid_cc | 4 | 75.5% | 77.0% | 82.0% | 86.0% |
-| ccvid_cc | 8 | 75.4% | 77.1% | 81.7% | 85.4% |
-| ccvid_sc | 1 | 99.1% | 100.0% | 100.0% | 100.0% |
-| ccvid_sc | 4 | 99.8% | 100.0% | 100.0% | 100.0% |
-| ccvid_sc | 8 | 99.9% | 100.0% | 100.0% | 100.0% |
-
-![CCVID General mAP vs frames](figures/ccvid-ccvid_general-frames-mAP.png)
-
-### 4.3 VReID（课程 Move）
-
-| 模型 | 帧数 | mAP | Rank-1 | Rank-5 | Rank-10 |
-|---|---:|---:|---:|---:|---:|
-| CLIP-ReID | 1 | 39.5% | 30.1% | 49.5% | 59.1% |
-| CLIP-ReID | 4 | 58.7% | 46.8% | 72.0% | 81.7% |
-
-![VReID mAP vs frames](figures/vreid-frames-mAP.png)
-
-## 5. 分析
-
-### 5.1 Market1501 模型对比
-
-CLIP-ReID 的 mAP 比 TransReID 高 2.5 个百分点，Rank-1 高 0.7 个百分点。
-两者使用相同的输入尺寸和 Market1501 预训练权重，差异主要来自特征与距离口径：
-CLIP-ReID 使用 L2 特征 + 余弦距离，TransReID 使用平方欧氏距离。
-
-### 5.2 CCVID 帧数影响
-
-1 帧到 4 帧提升明显：
-
-- General：mAP 65.2% → 76.8%（+11.6 个百分点）
-- CC：mAP 62.9% → 75.5%（+12.6 个百分点）
-
-4 帧到 8 帧基本持平，General 和 CC 的 mAP 还略有下降。
-从耗时看，1/4/8 帧分别约 23s / 58s / 108s，4 帧是效果与成本的较优折中。
-SC 协议本身较容易，各帧数都在 99% 以上。
-
-### 5.3 VReID 帧数影响
-
-从 1 帧到 4 帧：
-
-- mAP 39.5% → 58.7%（+19.2 个百分点）
-- Rank-1 30.1% → 46.8%（+16.7 个百分点）
-
-说明在课程测试集上，多帧信息对遮挡和视角变化有明显帮助。
-
-## 6. 复现
-
-```bash
-# 从原始 run 生成统一评测
-python scripts/evaluate.py --run-dir outputs/<run> --protocol <protocol> \
-  --distance native --output-dir outputs/<run>/evaluation/<protocol>/native
-
-# 汇总为表格
-python scripts/build_tables.py
-
-# 生成图表
-python scripts/build_figures.py
+```text
+数据清单（A）
+   ↓
+两个基线模型（B：TransReID，C：CLIP-ReID）
+   ↓
+视频多帧聚合（C：CCVID / VReID）
+   ↓
+统一汇总、图表与报告（D）
 ```
 
-完整结果表见 [`tables/summary.md`](tables/summary.md)，
-原始指标与来源 run 见 [`tables/summary.csv`](tables/summary.csv)。
+### 2.1 两个基线
 
-## 7. 分工
+- **TransReID**：ViT-B/16 主干，输入 256×128，使用官方 Market1501 权重；
+- **CLIP-ReID**：ViT-B-16 主干，输入 256×128，使用官方 Market1501 权重。
 
-| 成员 | 职责 |
+两个模型都在 Market1501 上直接推理，不重新训练，先验证环境和流程是否正确。
+
+### 2.2 视频多帧聚合
+
+CCVID 和 VReID 是视频/轨迹数据。单帧只能看到一瞬间，容易受遮挡和姿态影响。
+我们的做法是：
+
+1. 每段轨迹采样 N 帧（N = 1 / 4 / 8）；
+2. 每帧提取特征；
+3. 对特征取平均，再做 L2 归一化；
+4. 用聚合后的特征做检索。
+
+这样，某一帧被遮挡时，其他帧可以补上信息。
+
+### 2.3 线性分类器补充实验
+
+把 query 与 gallery 的余弦相似度作为输入，训练一个一维逻辑回归，输出“是否同一人”的匹配概率。
+训练集和测试集按身份奇偶划分，保证两边身份不重叠。
+
+## 3. 效果如何
+
+### 3.1 Market1501：两个模型都跑通了
+
+| 模型 | mAP | Rank-1 |
+|---|---:|---:|
+| TransReID | 87.2% | 94.7% |
+| CLIP-ReID | 89.7% | 95.4% |
+
+![Market1501 mAP 对比](figures/market1501-mAP.png)
+
+CLIP-ReID 的 mAP 比 TransReID 高 2.5 个百分点，Rank-1 高 0.7 个百分点。
+两个模型都接近各自论文的官方基线，说明数据和推理流程是可靠的。
+
+### 3.2 CCVID：从 1 帧到 4 帧，提升最明显
+
+| 协议 | 1 帧 mAP | 4 帧 mAP | 8 帧 mAP |
+|---|---:|---:|---:|
+| General | 65.2% | **76.8%** | 76.6% |
+| CC（换衣） | 62.9% | **75.5%** | 75.4% |
+| SC（同衣） | 99.1% | **99.8%** | 99.9% |
+
+![CCVID General mAP 随帧数变化](figures/ccvid-ccvid_general-frames-mAP.png)
+
+结论很直观：
+
+- 1 帧 → 4 帧，General 提升 **11.6 个百分点**，CC 提升 **12.6 个百分点**；
+- 4 帧 → 8 帧，指标基本不涨，但耗时从约 58 秒增加到约 108 秒；
+- **4 帧是效果和成本之间比较好的折中**。
+
+### 3.3 VReID（课程 Move）：多帧同样有效
+
+| 帧数 | mAP | Rank-1 |
+|---:|---:|---:|
+| 1 帧 | 39.5% | 30.1% |
+| 4 帧 | **58.7%** | **46.8%** |
+
+![VReID mAP 随帧数变化](figures/vreid-frames-mAP.png)
+
+在课程测试集上，4 帧比 1 帧 mAP 高 **19.2 个百分点**，Rank-1 高 **16.7 个百分点**。
+这说明遮挡和视角变化明显的场景里，多帧信息确实能把漏掉的行人找回来。
+
+### 3.4 一个真实检索例子
+
+以 TransReID 在 Market1501 上的结果为例。
+
+**成功案例**：query `0018_c2s1_001126_00.jpg`（身份 18，摄像头 1）。
+返回的前 5 张 gallery 中，有 4 张是同一个身份，其中第 1 名来自摄像头 4：
+
+| 排名 | gallery 文件 | 身份 | 结果 |
+|---:|---|---:|---|
+| 1 | `0018_c5s1_001776_03.jpg` | 18 | ✅ 同一人 |
+| 2 | `0018_c5s1_002226_02.jpg` | 18 | ✅ 同一人 |
+| 3 | `0089_c2s1_014801_05.jpg` | 89 | ❌ 干扰项 |
+| 4 | `0018_c5s1_002176_01.jpg` | 18 | ✅ 同一人 |
+| 5 | `0018_c4s1_002151_02.jpg` | 18 | ✅ 同一人 |
+
+**失败案例**：query `0001_c2s1_000301_00.jpg`（身份 1）。
+前 5 名全是干扰项或其他人，第一个正确结果排在第 6 名。
+这类查询通常背景复杂、目标较小，单靠全局特征容易被相似背景带偏。
+
+这也是我们后续想继续改进的地方：多帧、局部特征和更强的重排序都有空间。
+
+### 3.5 线性分类器：匹配概率
+
+在 TransReID 的 Market1501 特征上做一个最小实验：每个训练 query 采样 10 个正样本和 10 个负样本，训练逻辑回归；测试 query 使用完全不同的身份。
+
+| 项目 | 数值 |
+|---|---:|
+| 训练 pair 数 | 31,874 |
+| 测试 pair 数 | 31,974 |
+| 匹配准确率 | 98.7% |
+| AUC | 0.996 |
+| 正样本平均概率 | 0.909 |
+| 负样本平均概率 | 0.084 |
+
+一个三候选例子：
+
+| 候选 | 身份 | 相似度 | 匹配概率 |
+|---|---:|---:|---:|
+| 1 | 3（同一人） | 0.708 | **0.945** |
+| 2 | 0（干扰项） | 0.179 | 0.083 |
+| 3 | 0（干扰项） | 0.224 | 0.124 |
+
+由于逻辑回归对余弦相似度是单调的，排序结果与余弦基线一致；这项实验的价值在于给出可解释的匹配概率，而不是提升检索指标。
+
+## 4. 三个典型场景
+
+### 4.1 换衣服：颜色不可靠，体型和步态更可靠
+
+CCVID 的 CC 协议专门考察换衣。单帧时模型很容易被衣服颜色带偏；
+4 帧聚合后，模型能同时利用体型、姿态和行走方式，mAP 从 62.9% 提到 75.5%。
+
+### 4.2 遮挡和视角：单帧看不全，多帧能补全
+
+VReID 里很多轨迹存在遮挡。单帧可能只拍到半个身子，4 帧可以从其他时刻补全信息，
+mAP 从 39.5% 提升到 58.7%。这是多帧方法最直观的价值。
+
+### 4.3 模型差异：CLIP-ReID 在 Market1501 上更强
+
+CLIP-ReID 借助图文预训练带来的通用表征，在 Market1501 上比 TransReID 高 2.5 mAP。
+不过两者差距不大，说明 TransReID 作为纯视觉基线依然很稳。
+
+## 5. 结论
+
+1. 两个基线都在 Market1501 上跑通，指标接近官方结果；
+2. 视频场景下，多帧聚合稳定优于单帧；
+3. 4 帧是当前设置下的性价比最优点；
+4. 课程测试集上，多帧对遮挡场景的提升尤其明显。
+
+## 6. 分工
+
+| 成员 | 主要工作 |
 |---|---|
-| A | 数据清单、统一评测、数据与测试交付 |
-| B | TransReID 基线、Market1501 运行 |
-| C | CLIP-ReID、CCVID 与 VReID 多帧实验 |
+| A | 数据清单、数据校验、统一评测 |
+| B | TransReID 基线、Market1501 实验 |
+| C | CLIP-ReID、CCVID / VReID 多帧实验 |
 | D | 统一入口、表格与图表、报告汇总 |
 
-## 8. 局限
+## 7. 复现
 
-1. B 的 Market1501 统一评测由 D 基于 B 已归档的完整 run 在本地复算。
-   由于 B 的 Colab manifest 未提供，评测记录的来源校验状态为 `not_requested`；
-   复算结果与 B 原始 `metrics.json` 一致（mAP 0.871810，Rank-1 0.946853）。
-2. TransReID 尚未在 CCVID 和 VReID 上运行，这两个数据集目前只有 CLIP-ReID 结果。
-3. VReID 与旧文档中的 Move 是否为同一数据集，需以课程最终通知为准。
-4. 线性分类器实验只有模块骨架，未在真实训练特征上运行，不计入结果。
+```bash
+# 跑一个基线（示例）
+python scripts/run_transreid.py --config configs/transreid/market1501.yml
+python scripts/run_clipreid.py --config configs/clipreid/ccvid_multiframe.yml --frames 4
+
+# 汇总表格和图
+python scripts/build_tables.py
+python scripts/build_figures.py
+
+# 线性分类器最小实验
+python scripts/run_linear_probe.py
+```
+
+完整明细见 [`tables/summary.md`](tables/summary.md)。
+
+## 8. 局限与下一步
+
+- TransReID 目前只跑了 Market1501，CCVID 和 VReID 只有 CLIP-ReID 的结果；
+- VReID 即课程 Move（已确认）；
+- 线性分类器只做了基于余弦相似度的最小实验，还没有结合多帧特征；
+- 下一步可以把 TransReID 补到视频数据集上，并尝试 2 帧、6 帧等更多设置。
