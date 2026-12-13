@@ -10,8 +10,8 @@
   同名 `.validation.json`；`--verify-images` 全量解码，已有目标拒绝覆盖。
 - `evaluate.py` — A 的基线归档评测，仅接收 `status=success` 的同次归档，
   选择 native 或从特征重算 cosine；写入新目录，保留原指标和数组。
-- `run_transreid.py` — B 的 TransReID Market1501 入口；保存完整特征、距离矩阵、
-  清单、配置、环境和 git 版本。
+- `run_transreid.py` — B 的 TransReID Market1501 / VReID 入口；保存完整特征、
+  距离矩阵、清单、配置、环境和 git 版本。VReID 支持 `--frames` 轨迹抽帧与均值聚合。
 - `log_to_metrics.py` — 将已有 TransReID/CLIP-ReID `test_log.txt` 转成指标 JSON；
   完整归档优先使用 `run_transreid.py`。
 - `build_tables.py` — D 的汇总入口：扫描

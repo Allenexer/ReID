@@ -240,7 +240,7 @@ def load_run(run_dir: Path) -> RunArtifacts:
                 expected = (
                     (query * query).sum(1)[:, None]
                     + (gallery * gallery).sum(1)[None, :]
-                    - 2 * query @ gallery.T
+                    - 2 * np.einsum("ik,jk->ij", query, gallery, optimize=True)
                 )
                 if metrics["distance_metric"] == "euclidean":
                     expected = np.sqrt(np.maximum(expected, 0))

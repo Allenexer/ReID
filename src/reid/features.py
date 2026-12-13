@@ -38,5 +38,6 @@ def cosine_distance(query_features: np.ndarray, gallery_features: np.ndarray) ->
     for start in range(0, num_query, 256):
         query = np.asarray(query_features[start : start + 256], dtype=np.float64)
         query = query / np.linalg.norm(query, axis=1, keepdims=True)
-        distances[start : start + 256] = 1.0 - np.clip(query @ gallery.T, -1.0, 1.0)
+        similarities = np.einsum("ik,jk->ij", query, gallery, optimize=True)
+        distances[start : start + 256] = 1.0 - np.clip(similarities, -1.0, 1.0)
     return distances

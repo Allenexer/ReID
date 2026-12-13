@@ -50,6 +50,8 @@ bash scripts/setup_third_party.sh
 选 **Baseline(ViT)** 行的 **Market** 列（Google Drive）：
 <https://drive.google.com/file/d/1crYsKRrW4eUq6abT4KK8_atMLFsbq56W/view?usp=sharing>
 下载后重命名为 `checkpoints/transreid_market_vit_base.pth`。
+本次实测文件 SHA256：
+`beb3b1141f7fe89f1985c956c8d7ce77b92b0fd3b654c01e196ad2594a70a60b`。
 这一行对应报告值 **mAP 87.1 / Rank-1 94.6**，适合先跑通。
 如果想复现论文里的 TransReID 完整版（89.0 / 95.1），改用
 `configs/Market/vit_transreid.yml` + 同表 **TransReID (ViT)** 行 Market 列的权重。
@@ -115,15 +117,45 @@ python test_clipreid.py \
   并在报告中说明与官方设置的差异。
 - 跑之前先看显存：`nvidia-smi --query-gpu=memory.used,memory.total --format=csv`。
 
-## 6. 测试集没有训练集时（Move）
+## 6. 测试集没有训练集时（Move / VReID）
 
 上游 `make_dataloader` 一定会读 `dataset.train`，`make_model` 用
-`num_train_pids` 决定分类头大小，`load_param` 直接按 key `copy_`。Move 只有
-query/gallery，直接套用会失败。B/C 的 test-only loader 应只构造 query/gallery，
-分类头尺寸使用 checkpoint 的类别数（例如 Market1501 权重为 751）。不得用 gallery
-占训练集，也不重命名或复制原数据制造训练划分。A 接收标准标签表
-`split,path,pid,camid`；课程原标签映射、相机及过滤规则在 Move 发布后核实。
-目前此项是待 B/C 接入的契约，不能记作两基线已支持 Move 正式指标。
+`num_train_pids` 决定分类头大小，`load_param` 直接按 key `copy_`。课程 Move
+即 VReID，只有测试轨迹，不能直接套用上游训练集 loader。项目入口使用
+`load_vreid_splits` 读取 `query_IDX.mat` 指定的 query，其余测试轨迹作为 gallery；
+分类头保持 Market1501 checkpoint 的 751 类，不制造训练划分。
+
+TransReID 使用 Market1501 官方 Baseline(ViT) 权重，关闭跨数据集不适用的
+SIE camera/view。默认每条轨迹均匀取 4 帧，逐帧提取特征后按轨迹求均值并 L2
+归一化。入口优先使用 CUDA，也可在 Apple Silicon 上使用 MPS：
+
+```bash
+python scripts/check_dataset.py \
+  --dataset vreid \
+  --root data/raw/VReID \
+  --manifest data/processed/manifests/vreid-t4.json \
+  --frames 4 --verify-images
+
+python scripts/run_transreid.py \
+  --config configs/transreid/vreid.yml \
+  --manifest data/processed/manifests/vreid-t4.json \
+  --frames 4 \
+  --batch-size 8 \
+  --output-dir outputs/transreid-vreid-t4
+
+python scripts/evaluate.py \
+  --run-dir outputs/transreid-vreid-t4 \
+  --protocol vreid --distance native \
+  --output-dir outputs/transreid-vreid-t4/evaluation/vreid/native
+
+python scripts/evaluate.py \
+  --run-dir outputs/transreid-vreid-t4 \
+  --protocol vreid --distance cosine \
+  --output-dir outputs/transreid-vreid-t4/evaluation/vreid/cosine
+```
+
+运行归档保留轨迹编号、总帧数、实际采样帧数和逐帧相对路径，可直接交给 A 的统一
+评测器复算。`--frames 1` 可作为单帧对照。
 
 ## 7. 输出契约
 

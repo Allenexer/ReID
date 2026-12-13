@@ -65,14 +65,19 @@ def mean_pool_features(features: np.ndarray, counts: list[int]) -> np.ndarray:
 
 
 def make_video_loader(
-    cfg: CfgNode, query: list[VideoSample], gallery: list[VideoSample]
+    cfg: CfgNode,
+    query: list[VideoSample],
+    gallery: list[VideoSample],
+    *,
+    viewid: int = 0,
+    collate_module: str = "datasets.make_dataloader_clipreid",
 ) -> tuple[DataLoader, int, list[VideoSample]]:
     """顺序展开轨迹采样帧，同时保留序列边界。"""
     from torch.utils.data import DataLoader
     from torchvision import transforms as T
 
     image_dataset = import_module("datasets.bases").ImageDataset
-    collate = import_module("datasets.make_dataloader_clipreid").val_collate_fn
+    collate = import_module(collate_module).val_collate_fn
     samples = query + gallery
     transform = T.Compose(
         [
@@ -82,7 +87,7 @@ def make_video_loader(
         ]
     )
     records = [
-        (str(path), sample.pid, sample.camid, 0)
+        (str(path), sample.pid, sample.camid, viewid)
         for sample in samples
         for path in sample.frame_paths
     ]

@@ -76,9 +76,16 @@ class ValidationReport:
         return {"valid": self.valid, **asdict(self)}
 
 
-def build_manifest(dataset: str, root: Path, labels: Optional[Path] = None) -> Manifest:
+def build_manifest(
+    dataset: str,
+    root: Path,
+    labels: Optional[Path] = None,
+    frames: int = 1,
+) -> Manifest:
     """读取官方划分；完整规模检查由 validate_manifest 执行。"""
     root = Path(root).resolve()
+    if frames <= 0 or (dataset != "vreid" and frames != 1):
+        raise ValueError("frames 须为正数，且目前仅用于 VReID manifest")
     sources = {"created_at": datetime.now(timezone.utc).isoformat(), "split_version": "official"}
     if dataset == "market1501":
         from .adapters.market1501 import load_market1501
@@ -121,7 +128,7 @@ def build_manifest(dataset: str, root: Path, labels: Optional[Path] = None) -> M
     elif dataset == "vreid":
         from .adapters.vreid import TEST_INDEX_FILES, load_vreid_splits
 
-        query, gallery = load_vreid_splits(root)
+        query, gallery = load_vreid_splits(root, num_frames=frames)
         splits = {
             split: [
                 Sample(

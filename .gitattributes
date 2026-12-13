@@ -9,3 +9,7 @@
 *.toml text eol=lf
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+outputs/transreid-market/** -text -diff
+outputs/transreid-market/*.npy filter=lfs diff=lfs merge=lfs -text
+outputs/transreid-vreid-t1/** -text -diff
+outputs/transreid-vreid-t4/** -text -diff
