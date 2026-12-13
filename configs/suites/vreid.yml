@@ -1,0 +1,21 @@
+suite: vreid-move
+experiments:
+  - name: clipreid-vreid-1frame
+    run_id: clipreid-vreid-1frame-repro
+    runner: clipreid
+    config: configs/clipreid/vreid.yml
+    frames: 1
+    protocols: [vreid]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
+
+  - name: clipreid-vreid-4frame
+    run_id: clipreid-vreid-4frame-repro
+    runner: clipreid
+    config: configs/clipreid/vreid.yml
+    frames: 4
+    protocols: [vreid]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
