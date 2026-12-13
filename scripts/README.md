@@ -24,6 +24,8 @@
 - `build_figures.py` — D 的图表入口：读取 `reports/tables/summary.csv`，
   按数据集/协议生成 `reports/figures/*.png`；默认使用 cosine 口径，
   可用 `--distance native` 切换。
+- `run_linear_probe.py` — D 的线性分类器最小实验：用已有 run 的特征，
+  按身份划分训练/测试，输出 `reports/tables/linear_probe.json`。
 统一实验入口由 D 接入。Move 标准表可登记，正式相机过滤协议待课程确认。
 
 在 `ReID/` 执行，路径参数均相对当前调用目录：

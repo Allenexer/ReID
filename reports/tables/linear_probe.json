@@ -1,0 +1,42 @@
+{
+  "run_dir": "outputs\\transreid-market",
+  "split": "identity even/odd",
+  "train_pairs": 31874,
+  "test_pairs": 31974,
+  "accuracy": 0.9873334584349784,
+  "auc": 0.9960154559007908,
+  "weights": [
+    9.910462520428162
+  ],
+  "bias": -4.173905300523668,
+  "positive_probability_mean": 0.9093145779304239,
+  "negative_probability_mean": 0.08366945853726014,
+  "example": {
+    "query": "Market-1501-v15.09.15/query/0003_c1s6_015971_00.jpg",
+    "pid": 3,
+    "camid": 0,
+    "candidates": [
+      {
+        "gallery": "Market-1501-v15.09.15/bounding_box_test/0003_c3s3_064744_03.jpg",
+        "pid": 3,
+        "camid": 2,
+        "similarity": 0.708175003528595,
+        "probability": 0.9450303864266126
+      },
+      {
+        "gallery": "Market-1501-v15.09.15/bounding_box_test/0000_c1s1_000151_01.jpg",
+        "pid": 0,
+        "camid": 0,
+        "similarity": 0.1793823540210724,
+        "probability": 0.08346726965206527
+      },
+      {
+        "gallery": "Market-1501-v15.09.15/bounding_box_test/0000_c1s1_000376_03.jpg",
+        "pid": 0,
+        "camid": 0,
+        "similarity": 0.22362269461154938,
+        "probability": 0.12371607114160776
+      }
+    ]
+  }
+}
