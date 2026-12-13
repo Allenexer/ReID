@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from .adapters.market1501 import load_market1501
+from .adapters.vreid import TEST_INDEX_FILES, load_vreid_splits
 
 if TYPE_CHECKING:
     from yacs.config import CfgNode
@@ -44,6 +45,9 @@ def export_results(
     distmat: np.ndarray,
     cmc: np.ndarray,
     mean_ap: float,
+    dataset: str = "market1501",
+    extra_columns: dict[str, list[str | int]] | None = None,
+    frames_per_sequence: int = 1,
     inference_seconds: float | None = None,
 ) -> dict[str, object]:
     """按 TransReID 的实际推理顺序保存标准运行归档。"""
@@ -65,27 +69,37 @@ def export_results(
         raise ValueError("CMC 必须是非空有限数值数组")
     if not 0 <= mean_ap <= 1 or np.any((cmc < 0) | (cmc > 1)):
         raise ValueError("mAP 和 CMC 必须位于 0～1")
+    if dataset not in {"market1501", "vreid"}:
+        raise ValueError(f"不支持的数据集：{dataset}")
+    if frames_per_sequence <= 0 or (dataset == "market1501" and frames_per_sequence != 1):
+        raise ValueError("帧数须为正数，Market1501 每个样本仅一张图片")
     if inference_seconds is not None and (
         not np.isfinite(inference_seconds) or inference_seconds < 0
     ):
         raise ValueError("推理耗时须为非负有限数值")
 
+    extra_columns = extra_columns or {}
     fields = ["index", "path", "pid", "camid", "viewid"]
+    if set(extra_columns) & set(fields) or any(
+        len(values) != len(records) for values in extra_columns.values()
+    ):
+        raise ValueError("扩展列须与样本数一致，且不能覆盖基础字段")
     rows = [
         {
             "path": Path(path).resolve().relative_to(data_root.resolve()).as_posix(),
             "pid": int(pid),
             "camid": int(camid),
             "viewid": int(viewid),
+            **{name: values[index] for name, values in extra_columns.items()},
         }
-        for path, pid, camid, viewid in records
+        for index, (path, pid, camid, viewid) in enumerate(records)
     ]
     if any(row["viewid"] != 1 for row in rows):
         raise ValueError("TransReID 的 viewid 必须为 1")
 
     for split, split_rows in (("query", rows[:num_query]), ("gallery", rows[num_query:])):
         with (output_dir / f"{split}.csv").open("x", newline="", encoding="utf-8") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer = csv.DictWriter(stream, fieldnames=[*fields, *extra_columns])
             writer.writeheader()
             writer.writerows({"index": index, **row} for index, row in enumerate(split_rows))
 
@@ -100,9 +114,9 @@ def export_results(
     metrics: dict[str, object] = {
         "schema_version": 1,
         "model": "transreid",
-        "dataset": "market1501",
+        "dataset": dataset,
         "evaluation_source": "transreid_upstream",
-        "protocol": "market1501",
+        "protocol": dataset,
         "distance_metric": "squared_euclidean",
         "feature_normalization": "l2",
         "re_ranking": False,
@@ -115,6 +129,13 @@ def export_results(
             for rank in (1, 5, 10)
         },
     }
+    if dataset == "vreid":
+        metrics.update(
+            sample_unit="sequence",
+            frames_per_sequence=frames_per_sequence,
+            frame_sampling="uniform" if frames_per_sequence > 1 else "index",
+            aggregation="mean_then_l2",
+        )
     if inference_seconds is not None:
         metrics["inference_seconds"] = float(inference_seconds)
     with (output_dir / "metrics.json").open("x", encoding="utf-8") as stream:
@@ -142,6 +163,7 @@ def load_run_config(
     batch_size: int | None = None,
     seed: int | None = None,
     manifest: Path | None = None,
+    frames: int | None = None,
 ) -> CfgNode:
     """加载项目配置，并将数据、权重和输出路径固化为绝对路径。"""
     upstream = root / "third_party" / "TransReID"
@@ -151,15 +173,24 @@ def load_run_config(
     sys.path.insert(0, str(upstream))
     defaults = import_module("config").cfg
     cfg = defaults.clone()
+    cfg.MODEL.CHECKPOINT_CLASSES = 0
+    cfg.DATASETS.FRAME_INDEX = 0
+    cfg.DATASETS.NUM_FRAMES = 1
     cfg.merge_from_file(str(config_path))
     if batch_size is not None:
         cfg.TEST.IMS_PER_BATCH = batch_size
     if seed is not None:
         cfg.SOLVER.SEED = seed
+    if frames is not None:
+        cfg.DATASETS.NUM_FRAMES = frames
     if cfg.TEST.IMS_PER_BATCH <= 0 or not 0 <= cfg.SOLVER.SEED < 2**32:
         raise ValueError("batch-size 必须为正数，seed 必须位于 0～2**32-1")
-    if str(cfg.DATASETS.NAMES).lower() != "market1501":
-        raise ValueError("TransReID 入口当前只支持 market1501")
+    if str(cfg.DATASETS.NAMES).lower() not in {"market1501", "vreid"}:
+        raise ValueError("TransReID 入口当前支持 market1501 和 vreid")
+    if cfg.DATASETS.NUM_FRAMES <= 0 or (
+        cfg.DATASETS.NAMES == "market1501" and cfg.DATASETS.NUM_FRAMES != 1
+    ):
+        raise ValueError("NUM_FRAMES 须为正数，Market1501 仅支持 1 帧")
     if cfg.TEST.RE_RANKING or cfg.TEST.FEAT_NORM != "yes":
         raise ValueError("当前归档要求 TEST.RE_RANKING=False、TEST.FEAT_NORM='yes'")
     if cfg.MODEL.PRETRAIN_CHOICE != "none":
@@ -178,7 +209,25 @@ def load_run_config(
     cfg.freeze()
 
     data_root = Path(cfg.DATASETS.ROOT_DIR)
-    load_market1501(data_root)
+    if cfg.DATASETS.NAMES == "market1501":
+        load_market1501(data_root)
+    else:
+        if (
+            cfg.DATASETS.FRAME_INDEX < 0
+            or cfg.MODEL.CHECKPOINT_CLASSES <= 0
+            or (cfg.DATASETS.NUM_FRAMES > 1 and cfg.DATASETS.FRAME_INDEX != 0)
+        ):
+            raise ValueError(
+                "VReID 要求 FRAME_INDEX 非负、CHECKPOINT_CLASSES 为正，均匀抽帧从 0 开始"
+            )
+        if cfg.MODEL.SIE_CAMERA or cfg.MODEL.SIE_VIEW:
+            raise ValueError("VReID 跨数据集评测要求关闭 SIE_CAMERA 和 SIE_VIEW")
+        for relative in TEST_INDEX_FILES:
+            if not (data_root / relative).is_file():
+                raise FileNotFoundError(data_root / relative)
+        load_vreid_splits(
+            data_root, cfg.DATASETS.FRAME_INDEX, cfg.DATASETS.NUM_FRAMES
+        )
     if not Path(cfg.TEST.WEIGHT).is_file():
         raise FileNotFoundError(cfg.TEST.WEIGHT)
     return cfg
@@ -189,6 +238,7 @@ def environment_snapshot() -> str:
     import torch
 
     cuda_available = torch.cuda.is_available()
+    mps_available = torch.backends.mps.is_available()
     lines = [
         f"Python: {sys.version}",
         f"Executable: {sys.executable}",
@@ -196,6 +246,7 @@ def environment_snapshot() -> str:
         f"PyTorch: {torch.__version__}",
         f"CUDA build: {torch.version.cuda}",
         f"CUDA available: {cuda_available}",
+        f"MPS available: {mps_available}",
     ]
     if cuda_available:
         lines.extend(
@@ -210,6 +261,27 @@ def environment_snapshot() -> str:
         )
     )
     return "\n".join(lines) + "\n"
+
+
+def _inference_device(torch):
+    """优先使用 CUDA，其次使用 Apple MPS，最后回退到 CPU。"""
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def _load_model_weights(model, path: str, torch) -> None:
+    """在 CPU 上反序列化官方 state_dict，再由模型迁移到实际推理设备。"""
+    try:
+        parameters = torch.load(path, map_location="cpu", weights_only=True)
+    except TypeError:
+        parameters = torch.load(path, map_location="cpu")
+    if "state_dict" in parameters:
+        parameters = parameters["state_dict"]
+    normalized = {name.replace("module.", ""): value for name, value in parameters.items()}
+    model.load_state_dict(normalized, strict=True)
 
 
 def git_snapshot(root: Path) -> str:
@@ -275,46 +347,112 @@ def _market_loader(cfg: CfgNode):
     return loader, len(query), num_classes, camera_num, 1, records
 
 
+def _vreid_loader(cfg: CfgNode):
+    """按课程轨迹划分展开抽样帧，返回轨迹级记录和归档字段。"""
+    from .adapters.video import make_video_loader
+
+    query, gallery = load_vreid_splits(
+        Path(cfg.DATASETS.ROOT_DIR),
+        cfg.DATASETS.FRAME_INDEX,
+        cfg.DATASETS.NUM_FRAMES,
+    )
+    loader, num_query, samples = make_video_loader(
+        cfg,
+        query,
+        gallery,
+        viewid=1,
+        collate_module="datasets.make_dataloader",
+    )
+    records = [
+        (str(sample.frame_path), sample.pid, sample.camid, 1) for sample in samples
+    ]
+    extra_columns: dict[str, list[str | int]] = {
+        "sequence": [sample.sequence for sample in samples],
+        "num_frames": [sample.num_frames for sample in samples],
+        "sampled_frames": [len(sample.frame_paths) for sample in samples],
+        "frame_paths": [
+            json.dumps(
+                [
+                    path.relative_to(cfg.DATASETS.ROOT_DIR).as_posix()
+                    for path in sample.frame_paths
+                ]
+            )
+            for sample in samples
+        ],
+    }
+    return (
+        loader,
+        num_query,
+        cfg.MODEL.CHECKPOINT_CLASSES,
+        0,
+        0,
+        records,
+        samples,
+        extra_columns,
+    )
+
+
 def infer(cfg: CfgNode, output_dir: Path) -> dict[str, object]:
     """调用 TransReID 模型并导出完整特征、距离矩阵和指标。"""
     import torch
 
-    if not torch.cuda.is_available():
-        raise RuntimeError("需要可用的 CUDA 版 PyTorch；请在 Linux GPU 或 Colab 环境运行")
+    device = _inference_device(torch)
     random.seed(cfg.SOLVER.SEED)
     np.random.seed(cfg.SOLVER.SEED)
     torch.manual_seed(cfg.SOLVER.SEED)
-    torch.cuda.manual_seed_all(cfg.SOLVER.SEED)
-    torch.backends.cudnn.benchmark = False
-    torch.backends.cudnn.deterministic = True
+    if device.type == "cuda":
+        torch.cuda.manual_seed_all(cfg.SOLVER.SEED)
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
 
     logger = import_module("utils.logger").setup_logger(
         "transreid", str(output_dir), if_train=False
     )
     logger.info("Running with config:\n%s", cfg)
-    loader, num_query, num_classes, camera_num, view_num, records = _market_loader(cfg)
-    logger.info("query=%d, gallery=%d", num_query, len(records) - num_query)
+    logger.info("Inference device: %s", device)
+    samples = None
+    extra_columns = None
+    if cfg.DATASETS.NAMES == "vreid":
+        (
+            loader,
+            num_query,
+            num_classes,
+            camera_num,
+            view_num,
+            records,
+            samples,
+            extra_columns,
+        ) = _vreid_loader(cfg)
+    else:
+        loader, num_query, num_classes, camera_num, view_num, records = _market_loader(cfg)
+    frame_records = list(loader.dataset.dataset)
+    logger.info(
+        "query=%d, gallery=%d, frames=%d",
+        num_query,
+        len(records) - num_query,
+        len(frame_records),
+    )
 
     model = import_module("model").make_model(
         cfg, num_class=num_classes, camera_num=camera_num, view_num=view_num
     )
-    model.load_param(cfg.TEST.WEIGHT)
-    if torch.cuda.device_count() > 1:
+    _load_model_weights(model, cfg.TEST.WEIGHT, torch)
+    if device.type == "cuda" and torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)
-    model.to("cuda").eval()
+    model.to(device).eval()
 
     evaluator = import_module("utils.metrics").R1_mAP_eval(
         num_query, max_rank=50, feat_norm=cfg.TEST.FEAT_NORM
     )
     evaluator.reset()
     position = 0
+    frame_batches = []
     started = perf_counter()
-    expected_records = records
     with torch.inference_mode():
         for images, pids, camids, camids_batch, viewids, names in loader:
             expected = [
                 (Path(path).name, pid, camid, viewid)
-                for path, pid, camid, viewid in expected_records[
+                for path, pid, camid, viewid in frame_records[
                     position : position + len(names)
                 ]
             ]
@@ -325,16 +463,33 @@ def infer(cfg: CfgNode, output_dir: Path) -> dict[str, object]:
                 )
             ]
             if actual != expected:
-                raise ValueError("实际推理顺序与 Market1501 清单不一致")
+                raise ValueError("实际推理顺序与样本清单不一致")
             features = model(
-                images.to("cuda"),
-                cam_label=camids_batch.to("cuda"),
-                view_label=viewids.to("cuda"),
+                images.to(device),
+                cam_label=camids_batch.to(device),
+                view_label=viewids.to(device),
             )
-            evaluator.update((features.cpu(), pids, camids))
+            if samples:
+                frame_batches.append(features.cpu())
+            else:
+                evaluator.update((features.cpu(), pids, camids))
             position += len(names)
-    if position != len(records):
+    if position != len(frame_records):
         raise ValueError("验证集未被完整遍历")
+    if samples:
+        from .adapters.video import mean_pool_features
+
+        pooled = mean_pool_features(
+            torch.cat(frame_batches, dim=0).numpy(),
+            [len(sample.frame_paths) for sample in samples],
+        )
+        evaluator.update(
+            (
+                torch.from_numpy(pooled),
+                [record[1] for record in records],
+                [record[2] for record in records],
+            )
+        )
 
     cmc, mean_ap, distmat, _, _, query_features, gallery_features = evaluator.compute()
     inference_seconds = perf_counter() - started
@@ -348,6 +503,9 @@ def infer(cfg: CfgNode, output_dir: Path) -> dict[str, object]:
         distmat=distmat,
         cmc=cmc,
         mean_ap=mean_ap,
+        dataset=cfg.DATASETS.NAMES,
+        extra_columns=extra_columns,
+        frames_per_sequence=cfg.DATASETS.NUM_FRAMES,
         inference_seconds=inference_seconds,
     )
     logger.info("Validation Results")

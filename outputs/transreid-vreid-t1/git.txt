@@ -1,0 +1,18 @@
+Repository: /Users/bytedance/Desktop/cv/ReID
+git rev-parse HEAD (exit 0):
+2bad465428e4e4d99ba90a034407b3bb93393bed
+git status --short (exit 0):
+M docs/BASELINES.md
+ M requirements.txt
+ M scripts/README.md
+ M scripts/run_transreid.py
+ M src/reid/adapters/video.py
+ M src/reid/transreid.py
+ M tests/test_transreid.py
+?? configs/transreid/vreid.yml
+Repository: /Users/bytedance/Desktop/cv/ReID/third_party/TransReID
+git rev-parse HEAD (exit 0):
+dec55046fcdfadee14e2c28e2df89305d8f7557a
+git status --short (exit 0):
+M datasets/make_dataloader.py
+ M model/backbones/vit_pytorch.py

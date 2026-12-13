@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "model": "transreid",
+  "dataset": "vreid",
+  "evaluation_source": "transreid_upstream",
+  "protocol": "vreid",
+  "distance_metric": "squared_euclidean",
+  "feature_normalization": "l2",
+  "re_ranking": false,
+  "metric_scale": "0-1",
+  "num_query": 186,
+  "num_gallery": 186,
+  "mAP": 0.4736143632346528,
+  "rank1": 0.34408602118492126,
+  "rank5": 0.6344085931777954,
+  "rank10": 0.7204301357269287,
+  "sample_unit": "sequence",
+  "frames_per_sequence": 4,
+  "frame_sampling": "uniform",
+  "aggregation": "mean_then_l2",
+  "inference_seconds": 17.704316125000002
+}

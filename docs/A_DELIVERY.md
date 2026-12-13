@@ -57,10 +57,11 @@
 4. **Move manifest**：VReID manifest 已完成，即 Move manifest；报告与数据文档统一写作
    Move（VReID），协议名保留 `vreid`。
 
-## 仍由 B/C 提供的结果
+## B/C 结果交付状态
 
-- B：`outputs/transreid-market/evaluation/` 的 native/cosine 结果，或 B 在 Colab 上实际
-  使用的 Market1501 manifest；A 的清单不能替代 B 的来源证据。
+- B（2026-12-14 已完成）：`outputs/transreid-market/evaluation/market1501/` 下的
+  `native/` 与 `cosine/` 均包含 `metrics.json`、`status.json` 和
+  `verification.json`；原始 Colab 配置保存在 `config.colab.yaml`。
 - C：原需求列出的 4 个 run、10 份统一评测结果；本次没有这些实际运行归档。
 - 默认单帧数据 manifest 不替代 C 的 4/8 帧实际采样 CSV。
 - 本包没有伪造模型 `metrics.json`；数据校验和测试结果不能用于模型性能汇总。

@@ -259,7 +259,8 @@ def _markdown(records: Iterable[EvaluationRecord]) -> str:
 
 def _atomic_write(path: Path, text: str) -> None:
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8", newline="\n")
+    with temporary.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(text)
     temporary.replace(path)
 
 

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source_run": "/Users/bytedance/Desktop/cv/ReID/outputs/transreid-vreid-t1",
+  "source_hashes": {
+    "status.json": "8bccd13e1f597040d022398ac5286a4671db2e2fb5f631a9449593c255a07ac7",
+    "metrics.json": "8c5f621fa3b962e54a4219021952c4ad57ee322f93960ea16b340a9ae4976066",
+    "config.yaml": "11d15bbcfc5e911bdbf5f50c7bfac278ebe4d2132831c4201032faf171e5d398",
+    "env.txt": "152ffb797f59bfafa1a75e9a8608866ecea9aa592a3de3a2d491bf45ffa8627a",
+    "git.txt": "43c3f929f7fb451eeeb8c4db2f24e1ba97730225e5a33b79b40c6496c9d37cbf",
+    "distmat.npy": "09b4bb060749a860d90b6faa98b76b35b9a66d731b1cace3554de547ea1987d8",
+    "query_features.npy": "a3e3c69d27bf86a0dac6b546223f6a6da594f72501ae8308b73260dd43bf8235",
+    "gallery_features.npy": "2ec2d8e3e7100a7cd6fdba7a19c9b0ea9c0f8dafc9e0a76ac46181e92ab1bb07",
+    "query.csv": "6a550ff55a346ed36baa99cb9ad363f41326d9256d65e471453e555b4da674a9",
+    "gallery.csv": "7cd6a3e75413c3e1ece829b7d882500dba9729492634e58e72c238ad715077c0"
+  },
+  "source_manifest": {
+    "status": "passed",
+    "query_gallery_rows_checked": true,
+    "path": "/Users/bytedance/Desktop/cv/ReID/data/processed/manifests/vreid.json",
+    "sha256": "59aab43e43e4475f55ab78f488f1f5bb82ea526c0ea0c45bbccc9363faa961c0"
+  },
+  "same_matrix_comparison": {
+    "status": "passed",
+    "upstream": {
+      "mAP": 0.3271379741219507,
+      "rank1": 0.2150537669658661,
+      "rank5": 0.4354838728904724,
+      "rank10": 0.5268816947937012
+    },
+    "unified_native": {
+      "mAP": 0.32713797412195106,
+      "rank1": 0.21505376344086022,
+      "rank5": 0.43548387096774194,
+      "rank10": 0.5268817204301075
+    },
+    "absolute_difference": {
+      "mAP": 3.3306690738754696e-16,
+      "rank1": 3.5250058705305065e-09,
+      "rank5": 1.9227304748348217e-09,
+      "rank10": 2.5636406331130956e-08
+    },
+    "absolute_tolerance_exclusive": 0.001
+  },
+  "upstream_git": "Repository: /Users/bytedance/Desktop/cv/ReID\ngit rev-parse HEAD (exit 0):\n2bad465428e4e4d99ba90a034407b3bb93393bed\ngit status --short (exit 0):\nM docs/BASELINES.md\n M requirements.txt\n M scripts/README.md\n M scripts/run_transreid.py\n M src/reid/adapters/video.py\n M src/reid/transreid.py\n M tests/test_transreid.py\n?? configs/transreid/vreid.yml\nRepository: /Users/bytedance/Desktop/cv/ReID/third_party/TransReID\ngit rev-parse HEAD (exit 0):\ndec55046fcdfadee14e2c28e2df89305d8f7557a\ngit status --short (exit 0):\nM datasets/make_dataloader.py\n M model/backbones/vit_pytorch.py\n",
+  "upstream_environment": "Python: 3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]\nExecutable: /Users/bytedance/Desktop/cv/ReID/.venv/bin/python\nPlatform: macOS-26.7.3-arm64-arm-64bit\nPyTorch: 2.5.1\nCUDA build: None\nCUDA available: False\nMPS available: True\n\nPython packages:\nJinja2==3.1.6\nMarkupSafe==3.0.4\nPySocks==1.7.1\nPyYAML==6.0.3\nPygments==2.21.0\nannotated-doc==0.0.5\nanyio==4.12.1\nbeautifulsoup4==4.15.0\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.1.8\ncontourpy==1.3.0\ncycler==0.12.1\nexceptiongroup==1.3.2\nfilelock==3.19.1\nfonttools==4.60.2\nfsspec==2025.10.0\ngdown==5.2.2\nh11==0.16.0\nhf-xet==1.8.2\nhttpcore==1.0.9\nhttpx==0.28.1\nhuggingface_hub==1.8.0\nidna==3.20\nimportlib_resources==6.5.2\niniconfig==2.1.0\nkiwisolver==1.4.7\nmarkdown-it-py==3.0.0\nmatplotlib==3.9.4\nmdurl==0.1.2\nmpmath==1.3.0\nnetworkx==3.2.1\nnumpy==2.0.2\npackaging==26.3\npillow==11.3.0\npip==21.2.4\npluggy==1.6.0\npyparsing==3.3.3\npytest==8.4.2\npython-dateutil==3.0.0\nrequests==2.32.5\nrich==15.0.0\nruff==0.17.7\nsafetensors==0.7.0\nscipy==1.13.1\nsetuptools==58.0.4\nshellingham==1.5.4\nsix==1.17.0\nsoupsieve==2.8.4\nsympy==1.13.1\ntimm==0.9.16\ntomli==2.5.0\ntorch==2.5.1\ntorchvision==0.20.1\ntqdm==4.70.1\ntyper==0.23.2\ntyping_extensions==4.16.0\ntzdata==2026.6\nurllib3==2.6.3\nyacs==0.1.8\nzipp==3.23.1\n",
+  "evaluation_environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "numpy": "2.0.2",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "sorting": "numpy.argsort(kind=quicksort)",
+  "native": {
+    "mAP": 0.32713797412195106,
+    "rank1": 0.21505376344086022,
+    "rank5": 0.43548387096774194,
+    "rank10": 0.5268817204301075
+  },
+  "evaluated": {
+    "mAP": 0.32713797412195106,
+    "rank1": 0.21505376344086022,
+    "rank5": 0.43548387096774194,
+    "rank10": 0.5268817204301075
+  },
+  "native_cosine_order_different_queries": 2,
+  "native_cosine_absolute_difference": {
+    "mAP": 0.0,
+    "rank1": 0.0,
+    "rank5": 0.0,
+    "rank10": 0.0
+  },
+  "derived_distmat_sha256": "01b13c0c6ffd02dbc21a13c05663d0ab14e04da89722d784b4eb2b98dab2250b"
+}

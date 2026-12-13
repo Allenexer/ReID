@@ -80,6 +80,15 @@ def test_vreid_manifest_roundtrip_preserves_course_split_and_all_frame_validatio
     assert "clothes_label" not in query_csv.splitlines()[0]
 
 
+def test_vreid_manifest_records_requested_frame_sampling(course_data):
+    manifest = build_manifest("vreid", course_data, frames=4)
+    assert [row.sampled_frames for row in manifest.splits["query"]] == [1, 2]
+    assert manifest.splits["query"][1].frame_paths == (
+        "bbox_test/0079/0079C1T0001F0003.jpg",
+        "bbox_test/0079/0079C1T0001F0004.jpg",
+    )
+
+
 @pytest.mark.parametrize(
     "problem", ["order", "split", "sequence", "frame_count", "unsampled_corruption"]
 )

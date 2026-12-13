@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source_run": "/Users/bytedance/Desktop/cv/ReID/outputs/transreid-vreid-t4",
+  "source_hashes": {
+    "status.json": "eed7969c6a8e96bf6c7da4b0bf18c8fc853223b7d4921741ca38407ef2c2838c",
+    "metrics.json": "3805a18cd6100f753078f50f4f6da2ebb0594bd80aa0f5e579f3e0fd1627fe94",
+    "config.yaml": "f62d34223ebc1f2ed78a5cbfe59be388a1b887ccfe9e8378017c96fa4bec59b7",
+    "env.txt": "152ffb797f59bfafa1a75e9a8608866ecea9aa592a3de3a2d491bf45ffa8627a",
+    "git.txt": "46702a105eaec482bf4c845736c18a1f53a995b64c92ab12b4e288f45aaee260",
+    "distmat.npy": "524700cbd31aa6a72e48699b87d1696bbadb011c42d79be9f8ea785fba37b97d",
+    "query_features.npy": "a33beea8b23cc6ccc23f3889c7474e91c6622a37202a1f911c8a1c415dbd456b",
+    "gallery_features.npy": "5cdfa6082cab01bf9c5709bcef408b0ebbba2318ded0ca3a04d4c0774ad63d32",
+    "query.csv": "cb7ba4b1f4f2dd75e9fb3f76ef169829878196150fad793d0fcacd9ebf44e9b0",
+    "gallery.csv": "8f48a9c0720591739e1b842fef4b3387ac7d8baed4ff270d5072270d958245d2"
+  },
+  "source_manifest": {
+    "status": "passed",
+    "query_gallery_rows_checked": true,
+    "path": "/Users/bytedance/Desktop/cv/ReID/data/processed/manifests/vreid-t4.json",
+    "sha256": "7523058f65c6f3745d6e9ddd270fbf7a40de2a1ba3e72cd0cfe9b1afe7c7e04d"
+  },
+  "same_matrix_comparison": {
+    "status": "passed",
+    "upstream": {
+      "mAP": 0.4736143632346528,
+      "rank1": 0.34408602118492126,
+      "rank5": 0.6344085931777954,
+      "rank10": 0.7204301357269287
+    },
+    "unified_native": {
+      "mAP": 0.473614363234653,
+      "rank1": 0.34408602150537637,
+      "rank5": 0.6344086021505376,
+      "rank10": 0.7204301075268817
+    },
+    "absolute_difference": {
+      "mAP": 2.220446049250313e-16,
+      "rank1": 3.2045510689471257e-10,
+      "rank5": 8.972742215895835e-09,
+      "rank10": 2.8200046964244052e-08
+    },
+    "absolute_tolerance_exclusive": 0.001
+  },
+  "upstream_git": "Repository: /Users/bytedance/Desktop/cv/ReID\ngit rev-parse HEAD (exit 0):\n2bad465428e4e4d99ba90a034407b3bb93393bed\ngit status --short (exit 0):\nM docs/BASELINES.md\n M requirements.txt\n M scripts/README.md\n M scripts/check_dataset.py\n M scripts/run_transreid.py\n M src/reid/adapters/video.py\n M src/reid/manifest.py\n M src/reid/transreid.py\n M tests/test_transreid.py\n M tests/test_vreid.py\n?? configs/transreid/vreid.yml\nRepository: /Users/bytedance/Desktop/cv/ReID/third_party/TransReID\ngit rev-parse HEAD (exit 0):\ndec55046fcdfadee14e2c28e2df89305d8f7557a\ngit status --short (exit 0):\nM datasets/make_dataloader.py\n M model/backbones/vit_pytorch.py\n",
+  "upstream_environment": "Python: 3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]\nExecutable: /Users/bytedance/Desktop/cv/ReID/.venv/bin/python\nPlatform: macOS-26.7.3-arm64-arm-64bit\nPyTorch: 2.5.1\nCUDA build: None\nCUDA available: False\nMPS available: True\n\nPython packages:\nJinja2==3.1.6\nMarkupSafe==3.0.4\nPySocks==1.7.1\nPyYAML==6.0.3\nPygments==2.21.0\nannotated-doc==0.0.5\nanyio==4.12.1\nbeautifulsoup4==4.15.0\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.1.8\ncontourpy==1.3.0\ncycler==0.12.1\nexceptiongroup==1.3.2\nfilelock==3.19.1\nfonttools==4.60.2\nfsspec==2025.10.0\ngdown==5.2.2\nh11==0.16.0\nhf-xet==1.8.2\nhttpcore==1.0.9\nhttpx==0.28.1\nhuggingface_hub==1.8.0\nidna==3.20\nimportlib_resources==6.5.2\niniconfig==2.1.0\nkiwisolver==1.4.7\nmarkdown-it-py==3.0.0\nmatplotlib==3.9.4\nmdurl==0.1.2\nmpmath==1.3.0\nnetworkx==3.2.1\nnumpy==2.0.2\npackaging==26.3\npillow==11.3.0\npip==21.2.4\npluggy==1.6.0\npyparsing==3.3.3\npytest==8.4.2\npython-dateutil==3.0.0\nrequests==2.32.5\nrich==15.0.0\nruff==0.17.7\nsafetensors==0.7.0\nscipy==1.13.1\nsetuptools==58.0.4\nshellingham==1.5.4\nsix==1.17.0\nsoupsieve==2.8.4\nsympy==1.13.1\ntimm==0.9.16\ntomli==2.5.0\ntorch==2.5.1\ntorchvision==0.20.1\ntqdm==4.70.1\ntyper==0.23.2\ntyping_extensions==4.16.0\ntzdata==2026.6\nurllib3==2.6.3\nyacs==0.1.8\nzipp==3.23.1\n",
+  "evaluation_environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "numpy": "2.0.2",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "sorting": "numpy.argsort(kind=quicksort)",
+  "native": {
+    "mAP": 0.473614363234653,
+    "rank1": 0.34408602150537637,
+    "rank5": 0.6344086021505376,
+    "rank10": 0.7204301075268817
+  },
+  "evaluated": {
+    "mAP": 0.473614363234653,
+    "rank1": 0.34408602150537637,
+    "rank5": 0.6344086021505376,
+    "rank10": 0.7204301075268817
+  },
+  "native_cosine_order_different_queries": 1,
+  "native_cosine_absolute_difference": {
+    "mAP": 0.0,
+    "rank1": 0.0,
+    "rank5": 0.0,
+    "rank10": 0.0
+  },
+  "derived_distmat_sha256": "073f384fd37c91185a5f05ec0e8e8f3b6820d654a68de1680494e954883c5992"
+}
