@@ -58,7 +58,7 @@ gallery 为其余测试轨迹并保留轨迹表顺序；camid 保留原值。CSV
 
 Move 标准表为 `split,path,pid,camid`，camid 可为空，不制造 train 或相机。
 本机尚无 Move 标签映射和课程过滤协议，manifest 的协议为 pending，正式指标暂不启用。
-本机已取得 VReID 结构数据，但现有文件不能证明 VReID 就是旧文档所称 Move。
+本机已取得 VReID 结构数据；2026-12-13 课程确认 VReID 即旧文档所称 Move。
 校验覆盖非空划分、越界、重复、非法标签、缺文件、规模、训练身份泄漏及查询身份集合；
 `--verify-images` 全量解码，CCVID 检查全部原始帧。失败时不删样本继续。
 

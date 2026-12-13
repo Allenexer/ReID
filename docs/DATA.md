@@ -7,9 +7,8 @@
 | 数据集 | 角色 | 状态 | 本地路径 |
 |---|---|---|---|
 | Market1501 | 主评测，可训练 | 本机已下载、CRC/清单与全量解码校验通过（2026-11-01） | `data/raw/Market-1501-v15.09.15/` |
-| Move | 课程验证集，仅测试 | 本机未取得；发布状态及与 VReID 的关系待核实 | `data/raw/move/` |
+| Move（VReID） | 课程验证集，仅测试 | 2026-12-06 已接收；CRC/全帧解码与 manifest 校验通过；186 query / 186 gallery 轨迹 | `data/raw/VReID/` |
 | CCVID | 换衣探索/加分 | 本机已下载并校验（2026-11-01，见 `data/README.md`） | `data/raw/ccvid/` |
-| VReID | 与 C 的课程入口一致 | 2026-12-06 用户提供，CRC/全帧解码与 manifest 校验通过 | `data/raw/VReID/` |
 
 ### 1.1 数据共享与一致性
 
@@ -81,16 +80,13 @@ conda run -n rl_v2 python scripts/check_dataset.py --dataset market1501 \
 - `pid == 0` 是 distractor，保留在 gallery（与 TransReID 上游一致，作为不匹配项参与排序）；
 - 评测时对每个 query 剔除同 ID 同摄像头的 gallery 样本。
 
-## 3. Move（课程数据）
+## 3. Move（课程数据，发布名 VReID）
 
-- 名称在课程材料中可能写作 `Move` 或 `M0ve`，以实际发布为准。
-- 规模：200 ID、800 query，含遮挡场景；仅测试，不提供训练集。
-- 获取方式：课程发布状态待核实；本机尚未取得。收到后放到 `data/raw/move/`。
-- A 已支持标准表 `split,path,pid,camid`，split 只能是 query/gallery，无相机时
-  camid 留空。课程原标签到标准表的映射待真实数据发布后补齐。清单协议记为
-  `pending`，正式指标入口在相机与过滤规则核实前拒绝 Move。
-- 已知挑战：没有 `bounding_box_train`，而上游 `make_dataloader` 默认会构造训练集；
-  适配时需要绕过训练集/分类头尺寸依赖（见 `docs/BASELINES.md` 的 test-only 方案）。
+- 课程已确认 VReID 即 Move；早期文档写的 200 ID / 800 query 已过时。
+- 实际规模：186 query / 186 gallery 轨迹，12600 张测试帧；仅测试，不提供训练集。
+- 数据位于 `data/raw/VReID/`，清单位于 `data/processed/manifests/vreid.json`；
+  协议名保留 `vreid`，报告中写作 Move（VReID）。
+- A 的适配器与 C 的读取器均已对接该目录；评测时剔除同身份同相机的 gallery。
 
 ## 4. CCVID（加分）
 
@@ -118,7 +114,7 @@ A 直接复用 C 的 `load_ccvid_split`，数据清单默认单帧、保留划�
 camid 为序列后缀，session3 加 12。全量解码包括所有原始帧，而非仅采样帧。
 数据清单、目录及 `.validation.json` 已存在时拒绝覆盖，重验应指定新索引名。
 
-## 5. VReID
+## 5. Move（VReID）
 
 用户提供的 `../VReID.zip` 已解压到 `data/raw/VReID/`；目录包含 `bbox_train/`、
 `bbox_test/`、`info/test_name.txt`、`info/tracks_test_info.mat`、`info/query_IDX.mat`。
@@ -132,7 +128,7 @@ python scripts/check_dataset.py --dataset vreid --root data/raw/VReID \
 
 默认清单 T=1，query/gallery 各 186 轨迹，原始测试帧 12600 张。
 `--verify-images` 检查全部原测试帧，不只检查采样帧；不生成训练清单或衣服标签。
-VReID 名称与早期 Move 的对应关系缺少课程依据，因此仍使用独立的 `vreid` 协议。
+经课程确认，VReID 即 Move；协议名保留 `vreid`，报告中写作 Move（VReID）。
 
 ## 6. 版本与校验
 

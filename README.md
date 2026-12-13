@@ -44,8 +44,8 @@ conda run -n rl_v2 python -m pytest -c pyproject.toml tests \
 A 的接口、三种 CCVID 协议、距离统一、测试依赖及 B/D 交接见
 [`docs/A_EVALUATION.md`](docs/A_EVALUATION.md)。数据与上游验收命令见
 [`tests/README.md`](tests/README.md)，本轮交付包和边界见
-[`docs/A_DELIVERY.md`](docs/A_DELIVERY.md)。VReID 数据与清单已就绪，
-与早期 Move 名称的关系仍需课程依据。
+[`docs/A_DELIVERY.md`](docs/A_DELIVERY.md)。VReID 即课程 Move，
+数据与清单已就绪。
 
 ## 目录
 

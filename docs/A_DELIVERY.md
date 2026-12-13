@@ -46,14 +46,16 @@
 
 ## Move / VReID 状态
 
+> 2026-12-13 更新：课程确认 VReID 即 Move，以下表述已按此更新。
+
 1. **已取得的数据**：用户在 2026-12-06 提供 VReID 结构包；该包与 C 的已有入口匹配。
    本机已完成解压、标签/划分读取、校验和 VReID manifest 生成，可立即交付。
 2. **明确的 VReID 口径**：`query_IDX.mat` 指定 query，其余测试轨迹为 gallery，
    保留原始 pid/camid；评测剔除同身份同相机 gallery。
-3. **Move 发布状态**：本机未取得独立 Move 数据或课程发布通知，不能确认是否已发布。
-   旧文档写的 Move 为 200 ID/800 query，与本包的 186 query 不一致；不能直接视为同一数据。
-4. **Move manifest 时间**：VReID manifest 已完成。若课程确认 VReID 替代原 Move，D 可据
-   课程依据更新报告命名；若 Move 是另一个数据集，需先取得其原始标签和过滤协议后再排期。
+3. **Move 发布状态**：课程已确认 VReID 即 Move；VReID 数据已于 2026-12-06 接收。
+   旧文档写的 200 ID/800 query 为过时记录，以本包 186 query / 186 gallery 为准。
+4. **Move manifest**：VReID manifest 已完成，即 Move manifest；报告与数据文档统一写作
+   Move（VReID），协议名保留 `vreid`。
 
 ## 仍由 B/C 提供的结果
 

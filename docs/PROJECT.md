@@ -26,7 +26,7 @@
 | 数据集 | 来源 | 规模/划分 | 角色 | 本地路径 |
 |---|---|---|---|---|
 | Market1501 | Kaggle（课程给出链接） | 训练 751 ID / 12936 图；测试 750 ID / 3368 query | 主评测集，可训练 | `data/raw/market1501/` |
-| Move | 课程提供 | 200 ID / 800 query，含遮挡 | 验证集，仅测试；作业要求修改 test.py 在其上运行 | `data/raw/move/` |
+| Move（VReID） | 课程提供（发布名 VReID） | 186 query / 186 gallery 轨迹，含遮挡 | 验证集，仅测试；作业要求修改 test.py 在其上运行 | `data/raw/VReID/` |
 | CCVID | GaitNet-CVPR2019 | 换衣视频 ReID，规模以官方为准 | 探索/加分 | `data/raw/ccvid/` |
 
 规则：
@@ -76,7 +76,7 @@
 - **算力**：RTX 3050 Ti Laptop，4GB 显存。推理可行（建议 batch 16–32）；ViT-B 训练大概率 OOM，训练类实验需 Colab 或缩小模型/分辨率。
 - **时间**：课程截止日期 TBD，按 4–5 周排期。
 - **主要风险**：
-  - Move 数据布局未知，适配器需等数据发布；
+  - Move（VReID）已取得并完成适配；旧文档 200 ID/800 query 的规模记录已过时；
   - CCVID 是视频数据，需要抽帧与 tracklet 聚合；
   - 上游代码较旧（Python 3.12 / PyTorch 2.x 兼容问题，已提供补丁）；
   - Google Drive / Kaggle 下载限速或需要账号；
@@ -139,7 +139,7 @@
 ## 9. 待定问题
 
 - [ ] 课程截止日期与报告格式
-- [ ] Move 数据发布方式与目录结构
+- [x] Move（VReID）数据与目录结构已就绪（2026-12-06）
 - [ ] CCVID 是否要求课程指定协议/子集
 - [ ] 是否允许 Colab/外部算力
 - [ ] 组员姓名与最终分工确认

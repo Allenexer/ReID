@@ -7,9 +7,8 @@
 | 数据集 | 来源/链接 | 角色 | 规模 | 下载日期 | 校验和 | 本地路径 | 状态 |
 |---|---|---|---|---|---|---|---|
 | Market1501 | <https://www.kaggle.com/datasets/pengcw1/market-1501> | 主评测，可训练 | train 751 ID/12936；query 750 ID/3368；gallery 15913 | 2026-11-01 | SHA256 见下 | `data/raw/Market-1501-v15.09.15/` | 本机已下载、解压并全量解码校验 |
-| Move | 课程提供 | 验证，仅测试 | 旧文档：200 ID/800 query | TBD | TBD | `data/raw/move/` | 本机未取得，发布状态及与 VReID 的关系待确认 |
+| Move（VReID） | 用户提供的 `../VReID.zip`，课程确认即 Move | 验证，仅测试 | 186 query / 186 gallery 轨迹 / 12600 测试帧 | 2026-12-06 接收并解压 | SHA256 见下 | `data/raw/VReID/` | CRC、全量解码与 manifest 校验通过 |
 | CCVID | [Google Drive 压缩包](https://drive.google.com/file/d/1vkZxm5v-aBXa_JEi23MMeW4DgisGtS4W/view)，[整理版项目](https://github.com/guxinqian/Simple-CCReID#ccvid-dataset) | 换衣加分 | 226 ID / 2856 序列 / 347833 帧 | 2026-11-01 | SHA256 见下 | `data/raw/ccvid/` | 本机已下载、解压并校验 |
-| VReID | 用户提供的 `../VReID.zip` | 与 C 的课程 VReID 入口一致 | 186 query / 186 gallery 轨迹 / 12600 测试帧 | 2026-12-06 接收并解压 | SHA256 见下 | `data/raw/VReID/` | CRC、全量解码与 manifest 校验通过 |
 
 ## Market1501 本机下载与 A 清单验收
 
@@ -128,7 +127,7 @@ sha256sum -c CCVID.zip.sha256
 Market1501、CCVID 和 VReID 的生成命令见 `docs/DATA.md` 与 `docs/A_EVALUATION.md`。
 已有 manifest 拒绝覆盖，重建时使用新输出名；数据与 manifest 均不入 Git。
 
-## VReID 本机接收与验收（2026-12-06）
+## Move（VReID）本机接收与验收（2026-12-06）
 
 原始文件为工作区根目录的 `VReID.zip`，69896537 字节；保留原包不移动。
 SHA256：
@@ -148,5 +147,5 @@ T=1/4/8 实际采样总帧数为 372/1481/2837，短轨迹不重复补帧。
 准备记录和本轮全量图片复验记录位于 `data/archives/vreid/`。
 上述路径均由 `.gitignore` 的 `data/*` 覆盖，工作区外的原始 ZIP 也不属于本 Git 仓库。
 
-该包与当前 C 的 VReID 读取器和实验规模一致；来源未附课程发布通知，
-不能据文件名把 VReID 改称为旧文档中的 Move，亦不能据此确认 Move 的发布状态。
+该包与当前 C 的 VReID 读取器和实验规模一致；经课程确认，VReID 即 Move，
+旧文档的 200 ID/800 query 为过时记录，以本包 186/186 为准。
