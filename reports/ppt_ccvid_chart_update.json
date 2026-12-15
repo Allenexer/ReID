@@ -1,0 +1,31 @@
+{
+  "source_sha256": "4bd7ea241e1e15a4d16d6bc7412c9b9753cbf754429ba3ed5511889aa51105e8",
+  "updated_sha256": "7d27896e552648b485afc039d692ab38ff44a957980cb600488eb1f447bf9e60",
+  "changed_parts": [
+    "ppt/charts/chart3.xml",
+    "ppt/embeddings/Workbook3.xlsx",
+    "ppt/notesSlides/notesSlide14.xml",
+    "ppt/slides/slide14.xml"
+  ],
+  "all_other_parts_preserved": true,
+  "metric": "mAP_percent",
+  "protocol": "ccvid_cc",
+  "distance": "cosine",
+  "categories": [
+    "首帧（1 帧）",
+    "4 帧",
+    "8 帧"
+  ],
+  "values": {
+    "clipreid": [
+      62.943000000000005,
+      75.5072,
+      75.351
+    ],
+    "transreid": [
+      58.255100000000006,
+      67.8132,
+      null
+    ]
+  }
+}
