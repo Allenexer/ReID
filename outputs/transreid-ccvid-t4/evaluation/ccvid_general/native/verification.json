@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "source_run": "/Users/bytedance/Desktop/cv/ReID/outputs/transreid-ccvid-t4",
+  "source_hashes": {
+    "status.json": "3ed88a465c957c9d51beb22d67f5073df309fd7835ab2e188a879a9c807b05f6",
+    "metrics.json": "992b69f1016faab416e9e1df429e15e39148074dc706e7322c0be370e356a20b",
+    "config.yaml": "a2f41377151ead61c5b64ec6922e57d6b3723f4cfd7b8108657416b9a91806ba",
+    "env.txt": "152ffb797f59bfafa1a75e9a8608866ecea9aa592a3de3a2d491bf45ffa8627a",
+    "git.txt": "bced434d15a27333fe9e832923a07a9d72bc36b61a8084c3979455a76d6b88fa",
+    "distmat.npy": "07648c0e1cbff50344fccfa7017b30af502aec29d2725a9158cd98c9c755613b",
+    "query_features.npy": "249b23db6aaf0c94bdb84b75a6a542c1230312079f30eb30e2a6f74eca8a794f",
+    "gallery_features.npy": "d3c9ab8597c2a158df0f9370333409e5e8c253b54bf1cb10cd018d8740235c8b",
+    "query.csv": "f8e405e3c93dba374ae8991c36a90d1cafd31a9ce2a34534b441c821a480f238",
+    "gallery.csv": "5c5dea15d2410f8a1f8f9d7d0e300e1f915182a5a49f10575223aad8f3737592"
+  },
+  "source_manifest": {
+    "status": "passed",
+    "query_gallery_rows_checked": true,
+    "path": "/Users/bytedance/Desktop/cv/ReID/data/processed/manifests/ccvid-t4/manifest.json",
+    "sha256": "1b68155184fd3a85221d8af6602f98565cebbf91a4eeb7657a873216ffca2040"
+  },
+  "same_matrix_comparison": {
+    "status": "passed",
+    "upstream": {
+      "mAP": 0.6974614394916641,
+      "rank1": 0.7110311985015869,
+      "rank5": 0.7997601628303528,
+      "rank10": 0.853717029094696
+    },
+    "unified_native": {
+      "mAP": 0.6974614394916642,
+      "rank1": 0.7110311750599521,
+      "rank5": 0.7997601918465228,
+      "rank10": 0.8537170263788969
+    },
+    "absolute_difference": {
+      "mAP": 1.1102230246251565e-16,
+      "rank1": 2.3441634855458915e-08,
+      "rank5": 2.9016170022266863e-08,
+      "rank10": 2.7157991411286275e-09
+    },
+    "absolute_tolerance_exclusive": 0.001
+  },
+  "upstream_git": "Repository: /Users/bytedance/Desktop/cv/ReID\ngit rev-parse HEAD (exit 0):\n383c428dd494d9f04d6f8d3924055b5bdc205b49\ngit status --short (exit 0):\nM .gitattributes\n M .gitignore\n M docs/BASELINES.md\n M scripts/build_tables.py\n M scripts/check_dataset.py\n M scripts/run_transreid.py\n M src/reid/manifest.py\n M src/reid/suite.py\n M src/reid/summary.py\n M src/reid/transreid.py\n M tests/test_manifest.py\n M tests/test_suite.py\n M tests/test_summary.py\n M tests/test_transreid.py\n?? configs/suites/ccvid_transreid.yml\n?? configs/transreid/ccvid.yml\n?? docs/TRANSREID_CCVID.md\n?? docs/ppt/\n?? reports/transreid_ccvid_data.json\n?? reports/transreid_ccvid_tests.xml\nRepository: /Users/bytedance/Desktop/cv/ReID/third_party/TransReID\ngit rev-parse HEAD (exit 0):\ndec55046fcdfadee14e2c28e2df89305d8f7557a\ngit status --short (exit 0):\nM datasets/make_dataloader.py\n M model/backbones/vit_pytorch.py\n",
+  "upstream_environment": "Python: 3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]\nExecutable: /Users/bytedance/Desktop/cv/ReID/.venv/bin/python\nPlatform: macOS-26.7.3-arm64-arm-64bit\nPyTorch: 2.5.1\nCUDA build: None\nCUDA available: False\nMPS available: True\n\nPython packages:\nJinja2==3.1.6\nMarkupSafe==3.0.4\nPySocks==1.7.1\nPyYAML==6.0.3\nPygments==2.21.0\nannotated-doc==0.0.5\nanyio==4.12.1\nbeautifulsoup4==4.15.0\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.1.8\ncontourpy==1.3.0\ncycler==0.12.1\nexceptiongroup==1.3.2\nfilelock==3.19.1\nfonttools==4.60.2\nfsspec==2025.10.0\ngdown==5.2.2\nh11==0.16.0\nhf-xet==1.8.2\nhttpcore==1.0.9\nhttpx==0.28.1\nhuggingface_hub==1.8.0\nidna==3.20\nimportlib_resources==6.5.2\niniconfig==2.1.0\nkiwisolver==1.4.7\nmarkdown-it-py==3.0.0\nmatplotlib==3.9.4\nmdurl==0.1.2\nmpmath==1.3.0\nnetworkx==3.2.1\nnumpy==2.0.2\npackaging==26.3\npillow==11.3.0\npip==21.2.4\npluggy==1.6.0\npyparsing==3.3.3\npytest==8.4.2\npython-dateutil==3.0.0\nrequests==2.32.5\nrich==15.0.0\nruff==0.17.7\nsafetensors==0.7.0\nscipy==1.13.1\nsetuptools==58.0.4\nshellingham==1.5.4\nsix==1.17.0\nsoupsieve==2.8.4\nsympy==1.13.1\ntimm==0.9.16\ntomli==2.5.0\ntorch==2.5.1\ntorchvision==0.20.1\ntqdm==4.70.1\ntyper==0.23.2\ntyping_extensions==4.16.0\ntzdata==2026.6\nurllib3==2.6.3\nyacs==0.1.8\nzipp==3.23.1\n",
+  "evaluation_environment": {
+    "python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+    "numpy": "2.0.2",
+    "platform": "macOS-26.7.3-arm64-arm-64bit"
+  },
+  "sorting": "numpy.argsort(kind=quicksort)",
+  "native": {
+    "mAP": 0.6974614394916642,
+    "rank1": 0.7110311750599521,
+    "rank5": 0.7997601918465228,
+    "rank10": 0.8537170263788969
+  },
+  "evaluated": {
+    "mAP": 0.6974614394916642,
+    "rank1": 0.7110311750599521,
+    "rank5": 0.7997601918465228,
+    "rank10": 0.8537170263788969
+  }
+}

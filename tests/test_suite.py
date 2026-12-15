@@ -87,7 +87,7 @@ def test_duplicate_run_id_is_rejected(tmp_path: Path) -> None:
         load_suite(path)
 
 
-def test_transreid_without_manifest_or_with_frames_is_rejected(tmp_path: Path) -> None:
+def test_transreid_without_manifest_is_rejected(tmp_path: Path) -> None:
     missing_manifest = _write_suite(
         tmp_path,
         """
@@ -104,23 +104,17 @@ def test_transreid_without_manifest_or_with_frames_is_rejected(tmp_path: Path) -
     with pytest.raises(ValueError, match="manifest"):
         load_suite(missing_manifest)
 
-    with_frames = _write_suite(
-        tmp_path,
-        """
-        suite: bad
-        experiments:
-          - name: bad
-            run_id: bad-run
-            runner: transreid
-            config: configs/x.yml
-            manifest: data/manifest.json
-            frames: 4
-            protocols: [market1501]
-            distances: [native]
-        """,
-    )
-    with pytest.raises(ValueError, match="frames"):
-        load_suite(with_frames)
+
+def test_ccvid_transreid_suite_keeps_frames_manifest_and_all_protocols() -> None:
+    suite = load_suite(ROOT / "configs/suites/ccvid_transreid.yml")
+    commands = plan_commands(suite)
+    assert [experiment.frames for experiment in suite.experiments] == [1, 4]
+    runs = [command.argv for command in commands if command.argv[0].endswith("run_transreid.py")]
+    assert len(runs) == 2
+    for argv, frames in zip(runs, ("1", "4")):
+        assert argv[argv.index("--frames") + 1] == frames
+        assert f"ccvid-t{frames}" in argv[argv.index("--manifest") + 1]
+    assert len([c for c in commands if c.argv[0] == "scripts/evaluate.py"]) == 12
 
 
 def test_unknown_protocol_is_rejected(tmp_path: Path) -> None:

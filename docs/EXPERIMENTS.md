@@ -24,6 +24,21 @@
 | transreid-vreid-t1 | 2026-12-14 | `feat/b-transreid-baseline`，版本见 git.txt | [vreid.yml](../configs/transreid/vreid.yml)，`--frames 1`，batch 8，MPS | 课程 Move（VReID），C1 → C2，186 query / 186 gallery 轨迹；源 manifest 对照通过 | mAP / R1 / R5 / R10 = 32.7% / 21.5% / 43.5% / 52.7%，耗时 4.4 秒。[metrics.json](../outputs/transreid-vreid-t1/evaluation/vreid/cosine/metrics.json) | TransReID 单帧基线 | native/cosine 同指标，186 个 query 全部有效 |
 | transreid-vreid-t4 | 2026-12-14 | `feat/b-transreid-baseline`，版本见 git.txt | [vreid.yml](../configs/transreid/vreid.yml)，`--frames 4`，batch 8，MPS | 同上；使用独立 `vreid-t4.json` 核对 4 帧采样 | mAP / R1 / R5 / R10 = 47.4% / 34.4% / 63.4% / 72.0%，耗时 17.7 秒。[metrics.json](../outputs/transreid-vreid-t4/evaluation/vreid/cosine/metrics.json) | `transreid-vreid-t1` | 相对首帧，mAP 提高 14.6 个百分点，Rank-1 提高 12.9 个百分点 |
 
+## CCVID · TransReID（2026-12-15）
+
+| Run ID | 配置 | 数据与协议 | 换衣指标（cosine） | General mAP | 结论 |
+|---|---|---|---|---:|---|
+| transreid-ccvid-t1 | `configs/transreid/ccvid.yml`，T1，batch 8，seed 1234，MPS | CCVID 官方划分，834 query / 1074 gallery；General/CC/SC × native/cosine | mAP 58.3%，R1 63.2%，R5 74.1%，R10 79.9% | 61.1% | 官方 Market 权重下的首帧跨数据集基线 |
+| transreid-ccvid-t4 | 同上，T4 | 同一划分；均匀取四帧、原始特征均值后 L2 | mAP 67.8%，R1 69.8%，R5 79.1%，R10 84.3% | 69.7% | 换衣 mAP +9.6pp，R1 +6.6pp |
+
+两个 run 直接在 `main` 上完成，代码基于 `383c428` 加本次提交的 CCVID 适配；
+精确版本与状态见各 run 的 `git.txt`。源数据与全部采样路径按独立 manifest 核对，
+两种距离均与固定上游源码对拍，结果记录见
+[`transreid_ccvid_results.json`](../reports/transreid_ccvid_results.json)。
+推理与指标计算耗时分别为 29.8 秒和 144.0 秒；设备和计时范围与 C 不同。
+
+运行入口及完整归档说明见 [`TRANSREID_CCVID.md`](TRANSREID_CCVID.md)。
+
 ## 约定
 
 - 台账的 Run ID 与原始 `outputs/` 目录同名。提交包使用简短目录名，原始 Run ID 可从各 `metrics.json` 的 `source_run` 路径末段查到。

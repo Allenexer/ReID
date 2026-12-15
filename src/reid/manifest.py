@@ -84,8 +84,8 @@ def build_manifest(
 ) -> Manifest:
     """读取官方划分；完整规模检查由 validate_manifest 执行。"""
     root = Path(root).resolve()
-    if frames <= 0 or (dataset != "vreid" and frames != 1):
-        raise ValueError("frames 须为正数，且目前仅用于 VReID manifest")
+    if frames <= 0 or (dataset not in {"vreid", "ccvid"} and frames != 1):
+        raise ValueError("frames 须为正数，且仅用于 VReID/CCVID manifest")
     sources = {"created_at": datetime.now(timezone.utc).isoformat(), "split_version": "official"}
     if dataset == "market1501":
         from .adapters.market1501 import load_market1501
@@ -120,7 +120,7 @@ def build_manifest(
                         path.relative_to(root).as_posix() for path in row.frame_paths
                     ),
                 )
-                for index, row in enumerate(load_ccvid_split(root, split))
+                for index, row in enumerate(load_ccvid_split(root, split, num_frames=frames))
             ]
         protocol, unit, sorting = "ccvid_general", "sequence", "split_file_order"
         sources["url"] = "https://github.com/guxinqian/Simple-CCReID"

@@ -94,8 +94,8 @@ def _experiment(raw: object, index: int) -> Experiment:
     manifest = raw.get("manifest")
     if manifest is not None and (not isinstance(manifest, str) or not manifest.strip()):
         raise ValueError("{}：manifest 须为非空字符串".format(location))
-    if runner == "transreid" and (frames is not None or manifest is None):
-        raise ValueError("{}：TransReID 需要 manifest，且不支持 frames".format(location))
+    if runner == "transreid" and manifest is None:
+        raise ValueError("{}：TransReID 需要 manifest".format(location))
     if runner == "clipreid" and manifest is not None:
         raise ValueError("{}：CLIP-ReID 入口不支持 manifest".format(location))
     return Experiment(
@@ -181,6 +181,7 @@ def plan_commands(suite: Suite) -> List[Command]:
                 "outputs",
                 "--output-dir",
                 "reports/tables",
+                "--merge-existing",
             ),
         )
     )

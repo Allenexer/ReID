@@ -138,7 +138,7 @@ def test_verify_images_report_counts_all_decoded_images(tmp_path):
     assert json.loads(validation.read_text(encoding="utf-8"))["verified_images"] == 4
 
 
-def test_ccvid_build_uses_file_order_and_session3(tmp_path):
+def test_ccvid_build_uses_file_order_and_session3(tmp_path, tmp_path_factory):
     for split, lines in {
         "train": ["session1/008_01 8 a"],
         "query": ["session2/002_03 2 a", "session1/001_01 1 b"],
@@ -156,6 +156,16 @@ def test_ccvid_build_uses_file_order_and_session3(tmp_path):
     assert manifest.splits["gallery"][0].frame_paths == ("session3/001_02/00001.jpg",)
     manifest.expected = {}
     assert validate_manifest(manifest).valid
+    multiframe = build_manifest("ccvid", tmp_path, frames=4)
+    multiframe.expected = {}
+    assert validate_manifest(multiframe).valid
+    assert multiframe.splits["gallery"][0].sampled_frames == 2
+    assert multiframe.splits["gallery"][0].frame_paths == (
+        "session3/001_02/00001.jpg", "session3/001_02/00002.jpg",
+    )
+    saved = tmp_path_factory.mktemp("ccvid-manifest") / "ccvid-t4.json"
+    save_manifest(multiframe, saved)
+    assert load_manifest(saved).splits == multiframe.splits
     row = manifest.splits["query"][0]
     manifest.splits["query"][0] = replace(row, frame_paths=("session1/001_01/00001.jpg",))
     assert not validate_manifest(manifest).valid

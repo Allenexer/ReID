@@ -157,7 +157,15 @@ python scripts/evaluate.py \
 运行归档保留轨迹编号、总帧数、实际采样帧数和逐帧相对路径，可直接交给 A 的统一
 评测器复算。`--frames 1` 可作为单帧对照。
 
-## 7. 输出契约
+## 7. TransReID 的 CCVID 适配
+
+配置为 `configs/transreid/ccvid.yml`，复用 CCVID 官方划分和公共视频采样器。
+同样使用 Market1501 的 751 类权重，关闭 SIE camera/view，保留衣着标签以支持
+General、CC、SC 三种协议。首帧与四帧的完整复现步骤和对拍说明见
+[`TRANSREID_CCVID.md`](TRANSREID_CCVID.md)；统一套件为
+`configs/suites/ccvid_transreid.yml`。
+
+## 8. 输出契约
 
 每次基线运行至少产出：
 

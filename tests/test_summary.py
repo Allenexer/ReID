@@ -5,7 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
-from src.reid.summary import discover_evaluations, write_tables
+from src.reid.summary import discover_evaluations, merge_saved_table, write_tables
 
 
 def _write_evaluation(
@@ -118,3 +118,21 @@ def test_empty_tables_still_written(tmp_path: Path) -> None:
 
     assert csv_path.read_text(encoding="utf-8").startswith("model,dataset,protocol")
     assert "暂无成功的统一评测结果" in markdown_path.read_text(encoding="utf-8")
+
+
+def test_merge_keeps_remote_results_and_updates_relocated_local_run(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    root = tmp_path / "outputs"
+    _write_evaluation(root, "run-b", "ccvid_general", "cosine", dataset="ccvid")
+    _write_evaluation(
+        root, "run-c", "ccvid_general", "cosine", model="clipreid", dataset="ccvid",
+    )
+    original, _ = discover_evaluations(root)
+    csv_path, _ = write_tables(original, tmp_path / "tables")
+    updated = replace(original[1], source_run="/another-machine/run-b", mAP=0.5)
+    assert updated.run_id == "run-b"
+    merged = merge_saved_table([updated], csv_path)
+    assert len(merged) == 2
+    assert merged[0] == original[0]
+    assert merged[1] == updated

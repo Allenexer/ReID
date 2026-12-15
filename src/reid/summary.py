@@ -181,6 +181,35 @@ def _percent(value: Optional[float]) -> str:
     return "—" if value is None else "{:.1%}".format(value)
 
 
+def merge_saved_table(
+    records: Iterable[EvaluationRecord], csv_path: Path
+) -> List[EvaluationRecord]:
+    """保留其他机器已归档的汇总行；本机新记录按产物相对路径覆盖旧行。"""
+    import csv
+    from dataclasses import replace
+
+    merged = {}
+    if csv_path.is_file():
+        with csv_path.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            if tuple(reader.fieldnames or ()) != CSV_FIELDS:
+                raise ValueError("已有汇总 CSV 字段与当前格式不一致")
+            for row in reader:
+                metrics = dict(row, evaluation_source=EVALUATION_SOURCE)
+                for key in ("mAP", "rank1", "rank5", "rank10"):
+                    metrics[key] = float(row[key]) if row[key] else None
+                for key in ("frames_per_sequence", "num_valid_query", "num_skipped_query"):
+                    metrics[key] = int(row[key]) if row[key] else None
+                path = Path(row["metrics_path"])
+                if path.is_absolute() or ".." in path.parts:
+                    raise ValueError("已有汇总 metrics_path 须为输出根目录内的相对路径")
+                record = _record_from(Path("outputs") / path, metrics, Path("outputs"))
+                merged[record.metrics_path] = replace(record, run_id=row["run_id"])
+    for record in records:
+        merged[record.metrics_path] = record
+    return sorted(merged.values(), key=_sort_key)
+
+
 def _csv_value(value: object) -> object:
     if value is None:
         return ""
@@ -226,6 +255,7 @@ def _markdown(records: Iterable[EvaluationRecord]) -> str:
         "> 由 `scripts/build_tables.py` 自动生成，请勿手改。",
         "> 只收录 `evaluation_source=reid_unified` 且 `status=success` 的结果；",
         "> native 与 cosine 是同一 run 的两种距离口径，不重复计数。",
+        "> 使用 --merge-existing 时保留其他机器已发布的汇总行；其原始归档不在本机时，未重新核验。",
         "",
     ]
     rows = list(records)

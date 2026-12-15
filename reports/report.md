@@ -24,7 +24,7 @@
    ↓
 两个基线模型（B：TransReID，C：CLIP-ReID）
    ↓
-视频多帧聚合（C：CCVID / VReID）
+视频多帧聚合（B/C：各自模型的 CCVID / VReID）
    ↓
 统一汇总、图表与报告（D）
 ```
@@ -41,7 +41,7 @@
 CCVID 和 VReID 是视频/轨迹数据。单帧只能看到一瞬间，容易受遮挡和姿态影响。
 我们的做法是：
 
-1. 每段轨迹采样 N 帧（N = 1 / 4 / 8）；
+1. 每段轨迹采样 N 帧（两个模型均测试 1 / 4 帧，CLIP-ReID 在 CCVID 另测 8 帧）；
 2. 每帧提取特征；
 3. 对特征取平均，再做 L2 归一化；
 4. 用聚合后的特征做检索。
@@ -69,19 +69,30 @@ CLIP-ReID 的 mAP 比 TransReID 高 2.5 个百分点，Rank-1 高 0.7 个百分�
 
 ### 3.2 CCVID：从 1 帧到 4 帧，提升最明显
 
-| 协议 | 1 帧 mAP | 4 帧 mAP | 8 帧 mAP |
-|---|---:|---:|---:|
-| General | 65.2% | **76.8%** | 76.6% |
-| CC（换衣） | 62.9% | **75.5%** | 75.4% |
-| SC（同衣） | 99.1% | **99.8%** | 99.9% |
+| 模型 | 协议 | 1 帧 mAP | 4 帧 mAP | 8 帧 mAP |
+|---|---|---:|---:|---:|
+| TransReID | General | 61.1% | **69.7%** | 未测 |
+| TransReID | CC（换衣） | 58.3% | **67.8%** | 未测 |
+| TransReID | SC（同衣） | 96.2% | **98.4%** | 未测 |
+| CLIP-ReID | General | 65.2% | **76.8%** | 76.6% |
+| CLIP-ReID | CC（换衣） | 62.9% | **75.5%** | 75.4% |
+| CLIP-ReID | SC（同衣） | 99.1% | 99.8% | **99.9%** |
 
 ![CCVID General mAP 随帧数变化](figures/ccvid-ccvid_general-frames-mAP.png)
 
 结论很直观：
 
-- 1 帧 → 4 帧，General 提升 **11.6 个百分点**，CC 提升 **12.6 个百分点**；
-- 4 帧 → 8 帧，指标基本不涨，但耗时从约 58 秒增加到约 108 秒；
-- **4 帧是效果和成本之间比较好的折中**。
+- TransReID 从首帧到 4 帧，General mAP 提升 **8.7 个百分点**，
+  CC mAP 提升 **9.6 个百分点**；换衣 Rank-1 从 **63.2% 提升至 69.8%**。
+- CLIP-ReID 从首帧到 4 帧，General mAP 提升 **11.6 个百分点**，
+  CC mAP 提升 **12.6 个百分点**。
+- CLIP-ReID 从 4 帧到 8 帧，换衣指标基本持平，同组耗时从约 58 秒增加到约 108 秒；
+  **4 帧是这组已测配置中的合理折中**。
+
+General 和 CC 各有 834 个有效 query，SC 仅有 270 个，其余 564 个没有同衣正样本。
+TransReID 的三个协议均完成 native/cosine 评测和固定上游对拍，
+明细见 [补测说明](../docs/TRANSREID_CCVID.md)。两种模型的设备和计时范围不同，
+耗时比较仅使用 C 的同组 CLIP-ReID 记录。
 
 ### 3.3 VReID（课程 Move）：两个基线都从多帧受益
 
@@ -145,10 +156,11 @@ Rank-1 提高 **12.9 个百分点**；CLIP-ReID 分别提高 **19.2** 和 **16.7
 
 ## 4. 三个典型场景
 
-### 4.1 换衣服：颜色不可靠，体型和步态更可靠
+### 4.1 换衣服：多帧外观信息改善检索
 
-CCVID 的 CC 协议专门考察换衣。单帧时模型很容易被衣服颜色带偏；
-4 帧聚合后，模型能同时利用体型、姿态和行走方式，mAP 从 62.9% 提到 75.5%。
+CCVID 的 CC 协议专门考察换衣。4 帧聚合保留了不同姿态和时刻的外观信息，
+TransReID 的换衣 mAP 从 58.3% 提高到 67.8%，CLIP-ReID 从 62.9% 提高到 75.5%。
+当前实现是图像特征均值聚合，没有单独建模步态或帧间运动。
 
 ### 4.2 遮挡和视角：单帧看不全，多帧能补全
 
@@ -162,9 +174,9 @@ CLIP-ReID 借助图文预训练带来的通用表征，在 Market1501 上比 Tra
 
 ## 5. 结论
 
-1. 两个基线都在 Market1501 上跑通，指标接近官方结果；
-2. 视频场景下，多帧聚合稳定优于单帧；
-3. 4 帧是当前设置下的性价比最优点；
+1. 两个基线完成三数据集覆盖，Market1501 指标接近官方结果；
+2. 在 VReID 和 CCVID 换衣实验中，两个模型的四帧检索指标均优于首帧；
+3. CLIP-ReID 的 CCVID 实验中，四帧与八帧效果接近，四帧计算成本更低；
 4. 课程测试集上，多帧对遮挡场景的提升尤其明显。
 
 ## 6. 分工
@@ -172,7 +184,7 @@ CLIP-ReID 借助图文预训练带来的通用表征，在 Market1501 上比 Tra
 | 成员 | 主要工作 |
 |---|---|
 | A | 数据清单、数据校验、统一评测 |
-| B | TransReID 基线、Market1501 实验 |
+| B | TransReID 基线、Market1501、VReID/CCVID 首帧与四帧实验 |
 | C | CLIP-ReID、CCVID / VReID 多帧实验 |
 | D | 统一入口、表格与图表、报告汇总 |
 
@@ -184,7 +196,7 @@ python scripts/run_transreid.py --config configs/transreid/market1501.yml
 python scripts/run_clipreid.py --config configs/clipreid/ccvid_multiframe.yml --frames 4
 
 # 汇总表格和图
-python scripts/build_tables.py
+python scripts/build_tables.py --merge-existing
 python scripts/build_figures.py
 
 # 线性分类器最小实验
@@ -195,7 +207,7 @@ python scripts/run_linear_probe.py
 
 ## 8. 局限与下一步
 
-- CCVID 目前只有 CLIP-ReID 结果，TransReID 已补齐 VReID 的 1 帧与 4 帧结果；
+- TransReID 已完成 VReID 和 CCVID 的首帧与四帧实验，CCVID 八帧尚未测试；
 - VReID 即课程 Move（已确认）；
 - 线性分类器只做了基于余弦相似度的最小实验，还没有结合多帧特征；
-- 下一步可以补 TransReID 的 CCVID 结果，并尝试 2 帧、6 帧等更多设置。
+- 下一步可测试 TransReID 的八帧配置，并比较 2 帧、6 帧及不同选帧方法。

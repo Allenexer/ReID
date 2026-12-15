@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""TransReID Market1501 / VReID 实验入口。"""
+"""TransReID Market1501 / VReID / CCVID 实验入口。"""
 
 import argparse
 import os
@@ -23,7 +23,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, help="覆盖测试 batch size")
     parser.add_argument("--seed", type=int, help="覆盖随机种子")
     parser.add_argument("--manifest", type=Path, help="可选的原始 manifest，用于统一评测对照")
-    parser.add_argument("--frames", type=int, help="VReID 每条轨迹的采样帧数")
+    parser.add_argument("--frames", type=int, help="VReID/CCVID 每条轨迹的采样帧数")
     parser.add_argument("--dry-run", action="store_true", help="只检查配置，不运行推理")
     args = parser.parse_args()
 

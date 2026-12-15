@@ -18,7 +18,7 @@ def main() -> None:
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--labels", type=Path)
-    parser.add_argument("--frames", type=int, default=1, help="VReID 每条轨迹的采样帧数")
+    parser.add_argument("--frames", type=int, default=1, help="VReID/CCVID 每条轨迹的采样帧数")
     parser.add_argument("--verify-images", action="store_true")
     args = parser.parse_args()
     try:

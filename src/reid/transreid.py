@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from .adapters.ccvid import load_ccvid_split
 from .adapters.market1501 import load_market1501
 from .adapters.vreid import TEST_INDEX_FILES, load_vreid_splits
 
@@ -69,7 +70,7 @@ def export_results(
         raise ValueError("CMC 必须是非空有限数值数组")
     if not 0 <= mean_ap <= 1 or np.any((cmc < 0) | (cmc > 1)):
         raise ValueError("mAP 和 CMC 必须位于 0～1")
-    if dataset not in {"market1501", "vreid"}:
+    if dataset not in {"market1501", "vreid", "ccvid"}:
         raise ValueError(f"不支持的数据集：{dataset}")
     if frames_per_sequence <= 0 or (dataset == "market1501" and frames_per_sequence != 1):
         raise ValueError("帧数须为正数，Market1501 每个样本仅一张图片")
@@ -116,7 +117,7 @@ def export_results(
         "model": "transreid",
         "dataset": dataset,
         "evaluation_source": "transreid_upstream",
-        "protocol": dataset,
+        "protocol": "ccvid_general" if dataset == "ccvid" else dataset,
         "distance_metric": "squared_euclidean",
         "feature_normalization": "l2",
         "re_ranking": False,
@@ -129,7 +130,7 @@ def export_results(
             for rank in (1, 5, 10)
         },
     }
-    if dataset == "vreid":
+    if dataset in {"vreid", "ccvid"}:
         metrics.update(
             sample_unit="sequence",
             frames_per_sequence=frames_per_sequence,
@@ -185,8 +186,8 @@ def load_run_config(
         cfg.DATASETS.NUM_FRAMES = frames
     if cfg.TEST.IMS_PER_BATCH <= 0 or not 0 <= cfg.SOLVER.SEED < 2**32:
         raise ValueError("batch-size 必须为正数，seed 必须位于 0～2**32-1")
-    if str(cfg.DATASETS.NAMES).lower() not in {"market1501", "vreid"}:
-        raise ValueError("TransReID 入口当前支持 market1501 和 vreid")
+    if cfg.DATASETS.NAMES not in {"market1501", "vreid", "ccvid"}:
+        raise ValueError("TransReID 入口支持 market1501、vreid 和 ccvid")
     if cfg.DATASETS.NUM_FRAMES <= 0 or (
         cfg.DATASETS.NAMES == "market1501" and cfg.DATASETS.NUM_FRAMES != 1
     ):
@@ -218,16 +219,22 @@ def load_run_config(
             or (cfg.DATASETS.NUM_FRAMES > 1 and cfg.DATASETS.FRAME_INDEX != 0)
         ):
             raise ValueError(
-                "VReID 要求 FRAME_INDEX 非负、CHECKPOINT_CLASSES 为正，均匀抽帧从 0 开始"
+                "视频数据要求 FRAME_INDEX 非负、CHECKPOINT_CLASSES 为正，均匀抽帧从 0 开始"
             )
         if cfg.MODEL.SIE_CAMERA or cfg.MODEL.SIE_VIEW:
-            raise ValueError("VReID 跨数据集评测要求关闭 SIE_CAMERA 和 SIE_VIEW")
-        for relative in TEST_INDEX_FILES:
-            if not (data_root / relative).is_file():
-                raise FileNotFoundError(data_root / relative)
-        load_vreid_splits(
-            data_root, cfg.DATASETS.FRAME_INDEX, cfg.DATASETS.NUM_FRAMES
-        )
+            raise ValueError("视频跨数据集评测要求关闭 SIE_CAMERA 和 SIE_VIEW")
+        if cfg.DATASETS.NAMES == "vreid":
+            for relative in TEST_INDEX_FILES:
+                if not (data_root / relative).is_file():
+                    raise FileNotFoundError(data_root / relative)
+            load_vreid_splits(
+                data_root, cfg.DATASETS.FRAME_INDEX, cfg.DATASETS.NUM_FRAMES
+            )
+        else:
+            for split in ("query", "gallery"):
+                load_ccvid_split(
+                    data_root, split, cfg.DATASETS.FRAME_INDEX, cfg.DATASETS.NUM_FRAMES
+                )
     if not Path(cfg.TEST.WEIGHT).is_file():
         raise FileNotFoundError(cfg.TEST.WEIGHT)
     return cfg
@@ -347,15 +354,26 @@ def _market_loader(cfg: CfgNode):
     return loader, len(query), num_classes, camera_num, 1, records
 
 
-def _vreid_loader(cfg: CfgNode):
-    """按课程轨迹划分展开抽样帧，返回轨迹级记录和归档字段。"""
+def _video_loader(cfg: CfgNode):
+    """复用视频读取器展开抽样帧，返回轨迹级记录和归档字段。"""
     from .adapters.video import make_video_loader
 
-    query, gallery = load_vreid_splits(
-        Path(cfg.DATASETS.ROOT_DIR),
-        cfg.DATASETS.FRAME_INDEX,
-        cfg.DATASETS.NUM_FRAMES,
-    )
+    if cfg.DATASETS.NAMES == "ccvid":
+        query, gallery = (
+            load_ccvid_split(
+                Path(cfg.DATASETS.ROOT_DIR),
+                split,
+                cfg.DATASETS.FRAME_INDEX,
+                cfg.DATASETS.NUM_FRAMES,
+            )
+            for split in ("query", "gallery")
+        )
+    else:
+        query, gallery = load_vreid_splits(
+            Path(cfg.DATASETS.ROOT_DIR),
+            cfg.DATASETS.FRAME_INDEX,
+            cfg.DATASETS.NUM_FRAMES,
+        )
     loader, num_query, samples = make_video_loader(
         cfg,
         query,
@@ -368,6 +386,10 @@ def _vreid_loader(cfg: CfgNode):
     ]
     extra_columns: dict[str, list[str | int]] = {
         "sequence": [sample.sequence for sample in samples],
+        **(
+            {"clothes_label": [sample.clothes_label for sample in samples]}
+            if cfg.DATASETS.NAMES == "ccvid" else {}
+        ),
         "num_frames": [sample.num_frames for sample in samples],
         "sampled_frames": [len(sample.frame_paths) for sample in samples],
         "frame_paths": [
@@ -412,7 +434,7 @@ def infer(cfg: CfgNode, output_dir: Path) -> dict[str, object]:
     logger.info("Inference device: %s", device)
     samples = None
     extra_columns = None
-    if cfg.DATASETS.NAMES == "vreid":
+    if cfg.DATASETS.NAMES in {"vreid", "ccvid"}:
         (
             loader,
             num_query,
@@ -422,7 +444,7 @@ def infer(cfg: CfgNode, output_dir: Path) -> dict[str, object]:
             records,
             samples,
             extra_columns,
-        ) = _vreid_loader(cfg)
+        ) = _video_loader(cfg)
     else:
         loader, num_query, num_classes, camera_num, view_num, records = _market_loader(cfg)
     frame_records = list(loader.dataset.dataset)

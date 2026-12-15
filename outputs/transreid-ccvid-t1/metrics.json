@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "model": "transreid",
+  "dataset": "ccvid",
+  "evaluation_source": "transreid_upstream",
+  "protocol": "ccvid_general",
+  "distance_metric": "squared_euclidean",
+  "feature_normalization": "l2",
+  "re_ranking": false,
+  "metric_scale": "0-1",
+  "num_query": 834,
+  "num_gallery": 1074,
+  "mAP": 0.610627244630354,
+  "rank1": 0.6522781848907471,
+  "rank5": 0.7541966438293457,
+  "rank10": 0.811750590801239,
+  "sample_unit": "sequence",
+  "frames_per_sequence": 1,
+  "frame_sampling": "index",
+  "aggregation": "mean_then_l2",
+  "inference_seconds": 29.806551208
+}

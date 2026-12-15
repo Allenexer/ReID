@@ -1,0 +1,12 @@
+{
+  "download_url": "https://drive.google.com/file/d/1vkZxm5v-aBXa_JEi23MMeW4DgisGtS4W/view",
+  "archive_bytes": 1562574671,
+  "archive_sha256": "050a7d8d6aa3f68962e4cf943eacc1cdb963e06933f23f33e3e0c4b3f5aade02",
+  "matches_previous_A_download": true,
+  "all_zip_entries_crc": "passed during full extraction",
+  "jpg_files": 347833,
+  "extracted_files": 347837,
+  "extracted_bytes": 1549018313,
+  "finished_at": "2026-12-15T06:09:56.795339+00:00",
+  "preparation_seconds": 155.137121959
+}

@@ -1,0 +1,92 @@
+2026-12-15 14:19:03,459 transreid INFO: Running with config:
+DATALOADER:
+  NUM_INSTANCE: 16
+  NUM_WORKERS: 0
+  SAMPLER: softmax
+DATASETS:
+  FRAME_INDEX: 0
+  MANIFEST: /Users/bytedance/Desktop/cv/ReID/data/processed/manifests/ccvid-t4/manifest.json
+  NAMES: ccvid
+  NUM_FRAMES: 4
+  ROOT_DIR: /Users/bytedance/Desktop/cv/ReID/data/raw/CCVID
+INPUT:
+  PADDING: 10
+  PIXEL_MEAN: [0.5, 0.5, 0.5]
+  PIXEL_STD: [0.5, 0.5, 0.5]
+  PROB: 0.5
+  RE_PROB: 0.5
+  SIZE_TEST: [256, 128]
+  SIZE_TRAIN: [256, 128]
+MODEL:
+  ATT_DROP_RATE: 0.0
+  CHECKPOINT_CLASSES: 751
+  COS_LAYER: False
+  DEVICE: cuda
+  DEVICE_ID: 0
+  DEVIDE_LENGTH: 4
+  DIST_TRAIN: False
+  DROP_OUT: 0.0
+  DROP_PATH: 0.1
+  ID_LOSS_TYPE: softmax
+  ID_LOSS_WEIGHT: 1.0
+  IF_LABELSMOOTH: on
+  IF_WITH_CENTER: no
+  JPM: False
+  LAST_STRIDE: 1
+  METRIC_LOSS_TYPE: triplet
+  NAME: transformer
+  NECK: bnneck
+  NO_MARGIN: False
+  PRETRAIN_CHOICE: none
+  PRETRAIN_PATH: 
+  RE_ARRANGE: True
+  SHIFT_NUM: 5
+  SHUFFLE_GROUP: 2
+  SIE_CAMERA: False
+  SIE_COE: 3.0
+  SIE_VIEW: False
+  STRIDE_SIZE: [16, 16]
+  TRANSFORMER_TYPE: vit_base_patch16_224_TransReID
+  TRIPLET_LOSS_WEIGHT: 1.0
+OUTPUT_DIR: /Users/bytedance/Desktop/cv/ReID/outputs/transreid-ccvid-t4
+SOLVER:
+  BASE_LR: 0.0003
+  BIAS_LR_FACTOR: 1
+  CENTER_LOSS_WEIGHT: 0.0005
+  CENTER_LR: 0.5
+  CHECKPOINT_PERIOD: 10
+  COSINE_MARGIN: 0.5
+  COSINE_SCALE: 30
+  EVAL_PERIOD: 10
+  GAMMA: 0.1
+  IMS_PER_BATCH: 64
+  LARGE_FC_LR: False
+  LOG_PERIOD: 100
+  MARGIN: 0.3
+  MAX_EPOCHS: 100
+  MOMENTUM: 0.9
+  OPTIMIZER_NAME: Adam
+  SEED: 1234
+  STEPS: (40, 70)
+  WARMUP_EPOCHS: 5
+  WARMUP_FACTOR: 0.01
+  WARMUP_METHOD: linear
+  WEIGHT_DECAY: 0.0005
+  WEIGHT_DECAY_BIAS: 0.0005
+TEST:
+  DIST_MAT: dist_mat.npy
+  EVAL: True
+  FEAT_NORM: yes
+  IMS_PER_BATCH: 8
+  NECK_FEAT: before
+  RE_RANKING: False
+  WEIGHT: /Users/bytedance/Desktop/cv/ReID/checkpoints/transreid_market_vit_base.pth
+2026-12-15 14:19:03,460 transreid INFO: Inference device: mps
+2026-12-15 14:19:05,682 transreid INFO: query=834, gallery=1074, frames=7632
+2026-12-15 14:21:30,678 transreid INFO: Validation Results
+2026-12-15 14:21:30,680 transreid INFO: mAP: 69.7%
+2026-12-15 14:21:30,681 transreid INFO: CMC curve, Rank-1: 71.1%
+2026-12-15 14:21:30,681 transreid INFO: CMC curve, Rank-5: 80.0%
+2026-12-15 14:21:30,681 transreid INFO: CMC curve, Rank-10: 85.4%
+2026-12-15 14:21:30,681 transreid INFO: 完整精度指标及原始数组已保存到 /Users/bytedance/Desktop/cv/ReID/outputs/transreid-ccvid-t4
+2026-12-15 14:21:30,681 transreid INFO: 推理及评测耗时：144.006 秒

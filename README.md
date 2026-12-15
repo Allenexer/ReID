@@ -8,8 +8,9 @@
 ## 当前状态
 
 - M0 项目初始化：完成
-- M1 数据与评测：A 的 manifest、统一指标和归档评测已实现；真实模型矩阵验收待权重与运行产物
-- 基线：TransReID（主）、CLIP-ReID（对比），已固定 commit 并提供兼容补丁
+- M1 数据与评测：manifest、统一指标、真实模型矩阵核验和固定上游对拍已完成
+- 基线：TransReID（主）、CLIP-ReID（对比），均有 Market1501、Move（VReID）和 CCVID 结果
+- 视频对照：两个模型均完成 VReID/CCVID 首帧与四帧实验；CLIP-ReID 另有 CCVID 八帧结果
 - 环境：搭建步骤与版本见 `docs/SETUP.md`（torch 2.5.x + torchvision 0.20.1、
   timm/yacs）；已在一台机器上验证，各成员各自在本机搭建
 
@@ -56,7 +57,7 @@ configs/         数据集配置（实验配置随后续任务加入）
 third_party/     上游基线代码（不入库，脚本拉取）
 patches/         上游兼容补丁
 data/raw/        原始数据集（只读，不入库）
-outputs/         实验产物（不入库）
+outputs/         正式实验归档（选定成果入库，大数组使用 Git LFS）
 reports/         报告、图表、表格
 docs/            项目文档
 ```
@@ -66,7 +67,7 @@ docs/            项目文档
 | 成员 | 工作流 | 主要交付 |
 |---|---|---|
 | A | 数据与评测 | 数据集、manifest、指标对拍 |
-| B | TransReID 基线 | 权重、Market1501/Move 结果 |
+| B | TransReID 基线 | Market1501、Move/CCVID 首帧与四帧结果、完整归档与对拍 |
 | C | CLIP-ReID + 加分 | 第二基线、CCVID、遮挡/换衣实验 |
 | D | 集成与报告 | 实验入口、复现、图表、报告 |
 
@@ -79,3 +80,5 @@ docs/            项目文档
 - [环境搭建](docs/SETUP.md)
 - [路线图](docs/ROADMAP.md)
 - [实验台账](docs/EXPERIMENTS.md)
+- [TransReID CCVID 复现与结果](docs/TRANSREID_CCVID.md)
+- [可编辑答辩 PPT](docs/ppt/ReID_项目答辩.pptx)

@@ -1,0 +1,22 @@
+{
+  "valid": true,
+  "errors": [],
+  "statistics": {
+    "train": {
+      "samples": 948,
+      "identities": 75,
+      "frames": 118613
+    },
+    "query": {
+      "samples": 834,
+      "identities": 151,
+      "frames": 116799
+    },
+    "gallery": {
+      "samples": 1074,
+      "identities": 151,
+      "frames": 112421
+    }
+  },
+  "verified_images": 347833
+}

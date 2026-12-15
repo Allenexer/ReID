@@ -1,0 +1,23 @@
+suite: ccvid-transreid
+experiments:
+  - name: transreid-ccvid-1frame
+    run_id: transreid-ccvid-t1
+    runner: transreid
+    config: configs/transreid/ccvid.yml
+    manifest: data/processed/manifests/ccvid-t1/manifest.json
+    frames: 1
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
+
+  - name: transreid-ccvid-4frame
+    run_id: transreid-ccvid-t4
+    runner: transreid
+    config: configs/transreid/ccvid.yml
+    manifest: data/processed/manifests/ccvid-t4/manifest.json
+    frames: 4
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234
