@@ -444,5 +444,232 @@
         "unified_numpy": "2.0.2"
       }
     ]
+  },
+  {
+    "run_id": "transreid-ccvid-t8",
+    "frames": 8,
+    "inference_seconds": 275.633677167,
+    "evaluations": [
+      {
+        "protocol": "ccvid_general",
+        "distance": "native",
+        "mAP": 0.706798,
+        "rank1": 0.730216,
+        "rank5": 0.808153,
+        "rank10": 0.86211,
+        "num_valid_query": 834,
+        "num_skipped_query": 0,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_general/native/metrics.json",
+        "metrics_sha256": "0515173c09e4420d0760611a97cbf3d6f146573389093e74f1dd067ce8ba3220",
+        "source_manifest": "passed"
+      },
+      {
+        "protocol": "ccvid_general",
+        "distance": "cosine",
+        "mAP": 0.706798,
+        "rank1": 0.730216,
+        "rank5": 0.808153,
+        "rank10": 0.86211,
+        "num_valid_query": 834,
+        "num_skipped_query": 0,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_general/cosine/metrics.json",
+        "metrics_sha256": "8551afba7ff951dd1694f18eb5abc92158fe081f0d40eb212eae402c2c592de9",
+        "source_manifest": "passed"
+      },
+      {
+        "protocol": "ccvid_cc",
+        "distance": "native",
+        "mAP": 0.687053,
+        "rank1": 0.714628,
+        "rank5": 0.79976,
+        "rank10": 0.851319,
+        "num_valid_query": 834,
+        "num_skipped_query": 0,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_cc/native/metrics.json",
+        "metrics_sha256": "63539065d2200f00ed63606b8b5506b1ad56a5e669c83a10e69e457d94bfe768",
+        "source_manifest": "passed"
+      },
+      {
+        "protocol": "ccvid_cc",
+        "distance": "cosine",
+        "mAP": 0.687053,
+        "rank1": 0.714628,
+        "rank5": 0.79976,
+        "rank10": 0.851319,
+        "num_valid_query": 834,
+        "num_skipped_query": 0,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_cc/cosine/metrics.json",
+        "metrics_sha256": "bab67a9827cd7a898da077a2887daf0d2b6dbba36b6cca076711923d7e7d5e87",
+        "source_manifest": "passed"
+      },
+      {
+        "protocol": "ccvid_sc",
+        "distance": "native",
+        "mAP": 0.984522,
+        "rank1": 0.992593,
+        "rank5": 0.992593,
+        "rank10": 1.0,
+        "num_valid_query": 270,
+        "num_skipped_query": 564,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_sc/native/metrics.json",
+        "metrics_sha256": "e6daa49d7de5b356becaf0434cfdc85768da10fbeb6687be4470000c42ab89c4",
+        "source_manifest": "passed"
+      },
+      {
+        "protocol": "ccvid_sc",
+        "distance": "cosine",
+        "mAP": 0.984522,
+        "rank1": 0.992593,
+        "rank5": 0.992593,
+        "rank10": 1.0,
+        "num_valid_query": 270,
+        "num_skipped_query": 564,
+        "metrics_path": "outputs/transreid-ccvid-t8/evaluation/ccvid_sc/cosine/metrics.json",
+        "metrics_sha256": "f8713a88aebb7e3b4126d55683efd0c171bdc9143802ddaa93fdf9c69d8de333",
+        "source_manifest": "passed"
+      }
+    ],
+    "upstream_comparisons": [
+      {
+        "producer": "CLIP-ReID",
+        "commit": "eb1898b72c882875f478bebfc6d41644eece0a5d",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "ccvid_general",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.7067984365498371,
+        "upstream_mAP": 0.7067984365498373,
+        "mAP_absolute_difference": 2.220446049250313e-16,
+        "cmc_max_absolute_difference": 2.9730854000931117e-08,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "TransReID",
+        "commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "ccvid_general",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.7067984365498371,
+        "upstream_mAP": 0.7067984365498373,
+        "mAP_absolute_difference": 2.220446049250313e-16,
+        "cmc_max_absolute_difference": 2.9730854000931117e-08,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_cc",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.6870533272118954,
+        "upstream_mAP": 0.6870533272118954,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_sc",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.9845219289987199,
+        "upstream_mAP": 0.9845219289987199,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "CLIP-ReID",
+        "commit": "eb1898b72c882875f478bebfc6d41644eece0a5d",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "ccvid_general",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.7067984365498371,
+        "upstream_mAP": 0.7067984365498373,
+        "mAP_absolute_difference": 2.220446049250313e-16,
+        "cmc_max_absolute_difference": 2.9730854000931117e-08,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "TransReID",
+        "commit": "dec55046fcdfadee14e2c28e2df89305d8f7557a",
+        "source_sha256": "60c67732b652a7b748d67d7e7ed772eec471f6fc654111a9f2a2f16d54289bc9",
+        "protocol": "ccvid_general",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.7067984365498371,
+        "upstream_mAP": 0.7067984365498373,
+        "mAP_absolute_difference": 2.220446049250313e-16,
+        "cmc_max_absolute_difference": 2.9730854000931117e-08,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_cc",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.6870533272118954,
+        "upstream_mAP": 0.6870533272118954,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      },
+      {
+        "producer": "Simple-CCReID",
+        "commit": "f773d013508a7697f09ff0ca5f1622dfc46aa531",
+        "source_sha256": "e53b17f66ee62d775993fea18856cd0c7433ae496cc87b339c75a2f3a7879f2c",
+        "protocol": "ccvid_sc",
+        "shape": [
+          834,
+          1074
+        ],
+        "unified_mAP": 0.9845219289987199,
+        "upstream_mAP": 0.9845219289987199,
+        "mAP_absolute_difference": 0.0,
+        "cmc_max_absolute_difference": 0.0,
+        "upstream_numpy": "1.23.5",
+        "upstream_python": "3.9.6 (default, May 22 2026, 11:13:45) \n[Clang 21.0.0 (clang-2100.1.1.101)]",
+        "unified_numpy": "2.0.2"
+      }
+    ],
+    "sampled_frame_counts": {
+      "query": 6672,
+      "gallery": 8592
+    }
   }
 ]

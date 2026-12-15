@@ -10,7 +10,7 @@
 - M0 项目初始化：完成
 - M1 数据与评测：manifest、统一指标、真实模型矩阵核验和固定上游对拍已完成
 - 基线：TransReID（主）、CLIP-ReID（对比），均有 Market1501、Move（VReID）和 CCVID 结果
-- 视频对照：两个模型均完成 VReID/CCVID 首帧与四帧实验；CLIP-ReID 另有 CCVID 八帧结果
+- 视频对照：两个模型均完成 VReID 首帧/四帧和 CCVID 首帧/四帧/八帧实验
 - 环境：搭建步骤与版本见 `docs/SETUP.md`（torch 2.5.x + torchvision 0.20.1、
   timm/yacs）；已在一台机器上验证，各成员各自在本机搭建
 
@@ -67,7 +67,7 @@ docs/            项目文档
 | 成员 | 工作流 | 主要交付 |
 |---|---|---|
 | A | 数据与评测 | 数据集、manifest、指标对拍 |
-| B | TransReID 基线 | Market1501、Move/CCVID 首帧与四帧结果、完整归档与对拍 |
+| B | TransReID 基线 | Market1501、Move 首帧/四帧、CCVID 首帧/四帧/八帧结果、完整归档与对拍 |
 | C | CLIP-ReID + 加分 | 第二基线、CCVID、遮挡/换衣实验 |
 | D | 集成与报告 | 实验入口、复现、图表、报告 |
 

@@ -133,13 +133,14 @@ B 从同一官方链接下载并解压至本机 `data/raw/CCVID/`。
 压缩包为 1,562,574,671 字节，SHA256 与 A 的上述下载指纹一致。
 全部条目解压 CRC 通过，347833 张 JPG 全量解码通过，官方划分与身份隔离检查通过。
 
-本轮首帧和四帧使用独立源清单，逐行核验身份、摄像头、衣着标签与采样路径：
+首帧、四帧和八帧各使用独立源清单，逐行核验身份、摄像头、衣着标签与采样路径：
 
 - `data/processed/manifests/ccvid-t1/manifest.json`，验证报告为同目录 `manifest.validation.json`。
 - `data/processed/manifests/ccvid-t4/manifest.json`，验证报告为同目录 `manifest.validation.json`。
-- 首帧实际读取 1908 张测试帧；四帧实际读取 7632 张测试帧。
+- `data/processed/manifests/ccvid-t8/manifest.json`，验证报告为同目录 `manifest.validation.json`。
+- 首帧、四帧、八帧实际读取 1908、7632、15264 张测试帧。
 
-这两套 manifest 与 CSV 随 B 的正式归档入库；原始图片和权重继续不入库。
+三套 manifest 与 CSV 随 B 的正式归档入库；原始图片和权重继续不入库。
 下载与完整性记录见 `reports/transreid_ccvid_data.json`，复现命令见
 `docs/TRANSREID_CCVID.md`。训练划分仅用于数据完整性验收，不参与模型训练或调参。
 

@@ -161,7 +161,7 @@ python scripts/evaluate.py \
 
 配置为 `configs/transreid/ccvid.yml`，复用 CCVID 官方划分和公共视频采样器。
 同样使用 Market1501 的 751 类权重，关闭 SIE camera/view，保留衣着标签以支持
-General、CC、SC 三种协议。首帧与四帧的完整复现步骤和对拍说明见
+General、CC、SC 三种协议。首帧、四帧、八帧的完整复现步骤和对拍说明见
 [`TRANSREID_CCVID.md`](TRANSREID_CCVID.md)；统一套件为
 `configs/suites/ccvid_transreid.yml`。
 

@@ -15,7 +15,7 @@
 | M4 | 调优与加分 | 训练/调参、遮挡/换衣改进有对照结论 | 未开始 |
 | M5 | 报告与交付 | 报告、图表、复现说明、最终打包 | 未开始 |
 
-M3 验收：TransReID 的 CCVID 首帧与四帧结果见
+M3 验收：TransReID 的 CCVID 首帧、四帧和八帧结果见
 [`TRANSREID_CCVID.md`](TRANSREID_CCVID.md)；三数据集×两模型的汇总见
 [`summary.md`](../reports/tables/summary.md)。
 

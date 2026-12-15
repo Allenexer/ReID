@@ -21,3 +21,14 @@ experiments:
     distances: [native, cosine]
     batch_size: 8
     seed: 1234
+
+  - name: transreid-ccvid-8frame
+    run_id: transreid-ccvid-t8
+    runner: transreid
+    config: configs/transreid/ccvid.yml
+    manifest: data/processed/manifests/ccvid-t8/manifest.json
+    frames: 8
+    protocols: [ccvid_general, ccvid_cc, ccvid_sc]
+    distances: [native, cosine]
+    batch_size: 8
+    seed: 1234

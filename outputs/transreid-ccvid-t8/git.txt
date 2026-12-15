@@ -1,0 +1,14 @@
+Repository: /Users/bytedance/Desktop/cv/ReID
+git rev-parse HEAD (exit 0):
+c22b54f35be41c79a9d123d2a10f5414dfbd8037
+git status --short (exit 0):
+M .gitattributes
+ M configs/suites/ccvid_transreid.yml
+ M "docs/ppt/ReID_\351\241\271\347\233\256\347\255\224\350\276\251.pptx"
+ M tests/test_suite.py
+Repository: /Users/bytedance/Desktop/cv/ReID/third_party/TransReID
+git rev-parse HEAD (exit 0):
+dec55046fcdfadee14e2c28e2df89305d8f7557a
+git status --short (exit 0):
+M datasets/make_dataloader.py
+ M model/backbones/vit_pytorch.py

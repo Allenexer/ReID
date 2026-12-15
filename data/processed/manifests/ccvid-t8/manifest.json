@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "dataset": "ccvid",
+  "protocol": "ccvid_general",
+  "sample_unit": "sequence",
+  "data_root": "../../../raw/CCVID",
+  "sorting": "split_file_order",
+  "sources": {
+    "created_at": "2026-12-15T06:57:42.712071+00:00",
+    "split_version": "official",
+    "url": "https://github.com/guxinqian/Simple-CCReID",
+    "split_sha256": {
+      "train": "a5e237cd7248321015751ea3e0681629a4d490506325c465703d7aa72d3ad21d",
+      "query": "833cfa6ca2584b53eb5eef9f927907609510f2640737851c77cc2a514026cb4a",
+      "gallery": "ca9e5a3c1c32b1cd497601c9b732c06232445d94cac8f3ab263ddd5686e4e859"
+    }
+  },
+  "expected": {
+    "train": {
+      "samples": 948,
+      "identities": 75,
+      "frames": 118613
+    },
+    "query": {
+      "samples": 834,
+      "identities": 151,
+      "frames": 116799
+    },
+    "gallery": {
+      "samples": 1074,
+      "identities": 151,
+      "frames": 112421
+    }
+  },
+  "splits": {
+    "train": {
+      "csv": "manifest/train.csv",
+      "sha256": "2d5a8975781240744a1dc890e1e033361c03104b4c6bf02b5c11ebb36b4c07f8",
+      "samples": 948,
+      "identities": 75,
+      "frames": 118613
+    },
+    "query": {
+      "csv": "manifest/query.csv",
+      "sha256": "a851a022bd9e7bdf395dfd7c1ce989718b30ba93c749d3ff9dd058baf947cd79",
+      "samples": 834,
+      "identities": 151,
+      "frames": 116799
+    },
+    "gallery": {
+      "csv": "manifest/gallery.csv",
+      "sha256": "106d8146a6e83f466a2f157b66785bfef767d0a759fbae0199b3201685efbf76",
+      "samples": 1074,
+      "identities": 151,
+      "frames": 112421
+    }
+  }
+}

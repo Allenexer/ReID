@@ -30,12 +30,15 @@
 |---|---|---|---|---:|---|
 | transreid-ccvid-t1 | `configs/transreid/ccvid.yml`，T1，batch 8，seed 1234，MPS | CCVID 官方划分，834 query / 1074 gallery；General/CC/SC × native/cosine | mAP 58.3%，R1 63.2%，R5 74.1%，R10 79.9% | 61.1% | 官方 Market 权重下的首帧跨数据集基线 |
 | transreid-ccvid-t4 | 同上，T4 | 同一划分；均匀取四帧、原始特征均值后 L2 | mAP 67.8%，R1 69.8%，R5 79.1%，R10 84.3% | 69.7% | 换衣 mAP +9.6pp，R1 +6.6pp |
+| transreid-ccvid-t8 | 同上，T8 | 同一划分；均匀取八帧、原始特征均值后 L2 | mAP 68.7%，R1 71.5%，R5 80.0%，R10 85.1% | 70.7% | 相对四帧，换衣 mAP +0.9pp，R1 +1.7pp，耗时为 1.91 倍 |
 
-两个 run 直接在 `main` 上完成，代码基于 `383c428` 加本次提交的 CCVID 适配；
+三个 run 均直接在 `main` 上完成。首帧与四帧基于 `383c428` 加 CCVID 适配，
+八帧基于 `c22b54f`，模型权重、batch size、seed、设备和评测规则保持一致；
 精确版本与状态见各 run 的 `git.txt`。源数据与全部采样路径按独立 manifest 核对，
 两种距离均与固定上游源码对拍，结果记录见
 [`transreid_ccvid_results.json`](../reports/transreid_ccvid_results.json)。
-推理与指标计算耗时分别为 29.8 秒和 144.0 秒；设备和计时范围与 C 不同。
+首帧、四帧、八帧的推理与指标计算耗时分别为 29.8、144.0、275.6 秒；
+设备和计时范围与 C 不同。
 
 运行入口及完整归档说明见 [`TRANSREID_CCVID.md`](TRANSREID_CCVID.md)。
 

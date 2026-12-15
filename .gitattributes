@@ -19,3 +19,6 @@ outputs/transreid-ccvid-t1/**/*.npy filter=lfs diff=lfs merge=lfs -text
 outputs/transreid-ccvid-t1/*.npy filter=lfs diff=lfs merge=lfs -text
 outputs/transreid-ccvid-t4/**/*.npy filter=lfs diff=lfs merge=lfs -text
 outputs/transreid-ccvid-t4/*.npy filter=lfs diff=lfs merge=lfs -text
+outputs/transreid-ccvid-t8/** -text -diff
+outputs/transreid-ccvid-t8/**/*.npy filter=lfs diff=lfs merge=lfs -text
+outputs/transreid-ccvid-t8/*.npy filter=lfs diff=lfs merge=lfs -text

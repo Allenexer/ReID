@@ -1,0 +1,32 @@
+{
+  "source_sha256": "1396129b8c102b794625f0dccbcf53c1b68adcdf384bc1e224740cd432e82b02",
+  "updated_sha256": "56d61fb83de01a2418f6e5f877c78946e6a2dcaad7dfd897b1367cde205a42b5",
+  "changed_parts": [
+    "ppt/charts/chart3.xml",
+    "ppt/embeddings/Workbook3.xlsx",
+    "ppt/notesSlides/notesSlide14.xml",
+    "ppt/notesSlides/notesSlide15.xml",
+    "ppt/notesSlides/notesSlide16.xml",
+    "ppt/notesSlides/notesSlide17.xml",
+    "ppt/slides/slide14.xml",
+    "ppt/slides/slide16.xml",
+    "ppt/slides/slide17.xml"
+  ],
+  "user_cover_and_slide8_preserved": true,
+  "all_unrelated_parts_preserved": true,
+  "metric": "mAP_percent",
+  "protocol": "ccvid_cc",
+  "distance": "cosine",
+  "values": {
+    "clipreid": [
+      62.943000000000005,
+      75.5072,
+      75.351
+    ],
+    "transreid": [
+      58.255100000000006,
+      67.8132,
+      68.70530000000001
+    ]
+  }
+}
